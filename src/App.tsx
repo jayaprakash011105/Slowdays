@@ -1,5 +1,6 @@
 import { Flame, Moon, Plus, Sprout, Sun, Sunrise, Sunset, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import Calendar, { View } from './components/calendar/Calendar'
 import { MoodCard, Schedule, TopThree } from './components/cards/Day'
 import { Balance, Breathe, Consistency, Countdown, GoalsCard, Orchard, VisionCard } from './components/cards/Growth'
 import { Library } from './components/cards/Books'
@@ -75,6 +76,7 @@ export default function App() {
   const { state } = store
   const narrow = useNarrow()
   const [section, setSection] = useState('home')
+  const [calendarView, setCalendarView] = useState<View>(() => (matchMedia('(max-width: 700px)').matches ? 'day' : 'week'))
   const [editing, setEditing] = useState<Habit | 'new' | null>(null)
   const [picking, setPicking] = useState(false)
   const [dialog, setDialog] = useState<'quick' | 'settings' | null>(null)
@@ -151,10 +153,12 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar section={section} level={level} progress={(xp % XP_PER_LEVEL) / XP_PER_LEVEL} onSection={setSection} onAdd={() => setDialog('quick')} onSettings={() => setDialog('settings')} />
+      <Sidebar section={section} level={level} progress={(xp % XP_PER_LEVEL) / XP_PER_LEVEL} onSection={(id) => { setCalendarView(narrow ? 'day' : 'week'); setSection(id) }} onAdd={() => setDialog('quick')} onSettings={() => setDialog('settings')} />
 
       <main>
-        {section !== 'home' ? (
+        {section === 'calendar' ? (
+          <Calendar store={store} today={today} now={now} initial={calendarView} />
+        ) : section !== 'home' ? (
           <section className="card soon">
             <current.Icon size={34} />
             <h1>{current.label}</h1>
@@ -225,7 +229,7 @@ export default function App() {
               </div>
 
               <TopThree store={store} today={today} />
-              <Schedule store={store} today={today} now={now} onOpen={() => setSection('calendar')} />
+              <Schedule store={store} today={today} now={now} onOpen={() => { setCalendarView('day'); setSection('calendar') }} />
 
               <Library store={store} perDay={habit('read')?.target ?? 20} onRead={(pages) => addTo('read', pages)} onOpen={() => setSection('library')} />
               <SleepCard store={store} days={week} onSet={(h) => {

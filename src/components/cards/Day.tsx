@@ -1,5 +1,6 @@
 import { GripVertical, Pencil, Plus, Check, X, BatteryMedium } from 'lucide-react'
 import { useState } from 'react'
+import { eventsOn } from '../../lib/calendar'
 import { live } from '../../lib/state'
 import { Store } from '../../lib/store'
 import { FormModal } from '../Modal'
@@ -39,7 +40,7 @@ export function MoodCard({ store, today }: { store: Store; today: string }) {
 export function TopThree({ store, today }: { store: Store; today: string }) {
   const [draft, setDraft] = useState('')
   // Unfinished tasks carry over from earlier days.
-  const tasks = live(store.state.tasks).filter((t) => t.day === today || (!t.done && t.day < today)).slice(0, 3)
+  const tasks = live(store.state.tasks).filter((t) => t.day === today || (!t.done && !!t.day && t.day < today)).slice(0, 3)
   const done = tasks.filter((t) => t.done).length
   const focus = tasks.findIndex((t) => !t.done)
   const [edit, setEdit] = useState<string | null>(null)
@@ -98,7 +99,7 @@ export const clock = (time: string) => {
 export function Schedule({ store, today, now, onOpen }: { store: Store; today: string; now: Date; onOpen: () => void }) {
   const [adding, setAdding] = useState<string | null>(null)
   const [hover, setHover] = useState<number | null>(null)
-  const events = live(store.state.events).filter((e) => e.day === today).sort((a, b) => a.time.localeCompare(b.time))
+  const events = eventsOn(live(store.state.events), today).filter((e) => e.time)
   const hour = now.getHours() + now.getMinutes() / 60
   const next = events.find((e) => e.time > now.toTimeString().slice(0, 5))
   return (

@@ -3,8 +3,11 @@ import { GLASS_L, Habit, Logs, WATER_GOAL_L, WATER_MAX_L } from './habits'
 
 /** Every record keeps updatedAt and is only marked deleted, so a later sync can merge it. */
 export interface Item { id: string; updatedAt: number; deleted?: boolean; sample?: boolean }
+/** A task with an empty day is waiting in "Someday". */
 export interface Task extends Item { title: string; day: string; done: boolean }
-export interface Event extends Item { title: string; day: string; time: string }
+export type Repeat = 'daily' | 'weekdays' | 'weekly'
+/** An empty time means all day. A repeating event starts on its day. */
+export interface Event extends Item { title: string; day: string; time: string; end?: string; color?: string; repeat?: Repeat }
 export interface Book extends Item { title: string; author: string; page: number; pages: number; color: string; note?: string }
 export interface Goal extends Item { title: string; current: number; target: number; unit: string }
 export interface Vision extends Item { title: string; note: string; color: string }
