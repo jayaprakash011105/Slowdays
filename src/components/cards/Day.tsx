@@ -1,6 +1,6 @@
 import { GripVertical, Pencil, Plus, Check, X, BatteryMedium } from 'lucide-react'
 import { useState } from 'react'
-import { eventsOn } from '../../lib/calendar'
+import { eventsOn, isEventDone } from '../../lib/calendar'
 import { live } from '../../lib/state'
 import { Store } from '../../lib/store'
 import { FormModal } from '../Modal'
@@ -129,7 +129,7 @@ export function Schedule({ store, today, now, onOpen }: { store: Store; today: s
           {events.map((e, i) => {
             const [h, m] = e.time.split(':').map(Number)
             return (
-              <div key={e.id} className="chip" style={{ left: `${at(h + m / 60)}%`, top: `${8 + (i % 3) * 52}px` }}>
+              <div key={e.id} className={`chip ${isEventDone(e, today) ? 'done' : ''}`} style={{ left: `${at(h + m / 60)}%`, top: `${8 + (i % 3) * 52}px` }}>
                 <b>{e.title}</b><span>{clock(e.time)}</span>
                 <button onClick={() => store.remove('events', e.id)} aria-label={`Remove ${e.title}`}><X size={12} /></button>
               </div>

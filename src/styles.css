@@ -383,12 +383,6 @@ dialog.wide { width: min(720px, 94vw); max-height: 86vh; }
 .tabs { display: inline-flex; gap: 4px; padding: 3px; margin: 10px 0; border-radius: 99px; background: var(--empty); }
 .tabs button { padding: 5px 16px; border-radius: 99px; font-weight: 600; font-size: .8rem; }
 .tabs button[aria-pressed='true'] { background: var(--card); box-shadow: 0 2px 6px #0002; }
-.group h3 { font-size: .82rem; color: var(--soft); margin: 14px 0 8px; }
-.group > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.tracker { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); font-size: .8rem; transition: background .25s, scale .15s; }
-.tracker > svg:first-child { color: var(--c); }
-.tracker:active { scale: .94; }
-.tracker[aria-pressed='true'] { background: color-mix(in srgb, var(--c) 18%, var(--card)); border-color: transparent; }
 dialog.openbook[open] { overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; width: min(680px, 94vw); padding: 0; border: 6px solid #2f6591; border-radius: 14px; background: #fbf5e9; color: #33291f; transform-origin: center; animation: book-open .5s ease; }
 @keyframes book-open { from { opacity: 0; transform: perspective(900px) rotateY(-55deg) scale(.8); } }
 .openbook .page { display: flex; flex-direction: column; gap: 8px; padding: 26px 24px; min-width: 0; }
@@ -655,7 +649,6 @@ dialog label.check input { width: auto; }
 .goal .meta span { display: inline-flex; align-items: center; gap: 4px; }
 .goal .meta .late { color: #c2503f; }
 .goal h2 { overflow-wrap: anywhere; font-size: 1.55rem; }
-.goal .why { margin: 2px 0 0; font-style: italic; font-size: .82rem; }
 .ring-big { position: relative; width: 64px; height: 64px; flex: none; display: grid; place-items: center; font: 1rem var(--serif); color: var(--ink); }
 .ring-big svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; }
 .ring-big circle:first-child { opacity: .18; }
@@ -705,3 +698,107 @@ dialog label.check input { width: auto; }
 }
 @media (hover: none) { .goal li .x, .year-board figure button { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+/* milestones: drag handle and dates */
+.goal .grip { width: 14px; flex: none; margin: 0 -5px 0 -6px; padding: 0; color: var(--soft); opacity: .45; cursor: grab; touch-action: none; }
+.goal li:hover .grip, .goal .grip:focus-visible { opacity: 1; }
+.goal li.sorting { cursor: grabbing; user-select: none; animation: none; }
+.date-chip { position: relative; flex: none; display: inline-flex; }
+.goal li .date-chip > button, .date-chip > button { display: grid; place-items: center; min-width: 26px; height: 24px; padding: 0 8px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, transparent); font-size: .7rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.date-chip.none > button { background: none; color: var(--soft); }
+.date-chip.late > button { color: #c2503f; background: #c2503f1f; }
+.date-chip input { position: absolute; inset: auto 0 0 0; width: 100%; height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+/* milestone dates sit in a column under the progress ring */
+.goal .dots-menu, .goal li .x, .goal .milestone::after { width: 17px; flex: none; }
+.goal li .date-chip, .goal .milestone .date-chip { flex: none; width: 64px; justify-content: center; text-decoration: none; }
+.goal li .x { display: grid; place-items: center; margin-left: 3px; }
+.goal .milestone::after { content: ''; margin-left: 3px; }
+@media (max-width: 900px) { .goal li .date-chip, .goal .milestone .date-chip { width: 50px; } .goal li .x, .goal .milestone::after { margin-left: -2px; } }
+.goal .date-chip > button { flex: none; }
+
+/* ticking off events and to-dos */
+.ev-tick { width: 14px; height: 14px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid currentColor; opacity: .85; transition: scale .15s; }
+.ev-tick:hover { scale: 1.2; }
+.ev-tick[aria-pressed='true'] { background: currentColor; opacity: 1; animation: pop .4s cubic-bezier(.3, 1.8, .5, 1); }
+.ev-tick[aria-pressed='true'] svg { color: #3b2a20; }
+.ev .ev-tick[aria-pressed='true'] { background: #fff; border-color: #fff; }
+.todo .ev-tick[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); }
+.todo .ev-tick[aria-pressed='true'] svg { color: #fff; }
+.pill-row { display: flex; align-items: center; gap: 5px; }
+.all-day .pill-row, .month-view .pill-row { padding-left: 4px; }
+.pill-row > button:last-child { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: inherit; color: inherit; }
+.pill-row.done > button:last-child, .ev.block.done b { text-decoration: line-through; }
+.ev.pill-row.done, .ev.block.done { opacity: .55; }
+.ev.block .open { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; padding: 0 16px 0 0; color: inherit; font: inherit; overflow: hidden; }
+.ev.block .ev-tick { position: absolute; top: 5px; right: 6px; }
+.ev.block.short .ev-tick { top: 2px; }
+.chip.done { opacity: .55; }
+.chip.done b { text-decoration: line-through; }
+dialog form > .tabs { align-self: flex-start; margin: 0; }
+
+/* compact pickers in the goal form */
+.picker { display: flex; flex-direction: column; gap: 6px; }
+.picker-now { display: flex; align-items: center; gap: 9px; padding: 5px 10px 5px 6px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--c) 9%, transparent); text-align: left; }
+.picker-now i { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); }
+.picker-now span { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; font-size: .84rem; font-weight: 600; }
+.picker-now small { font-size: .66rem; font-weight: 400; color: var(--soft); }
+.picker-now > svg { color: var(--soft); transition: rotate .2s; }
+.picker-now[aria-expanded='true'] > svg { rotate: 180deg; }
+.picker-list:popover-open { display: flex; }
+.picker-list { position: fixed; inset: auto; margin: 0; color: var(--ink); flex-direction: column; gap: 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 8px 18px -12px #0006; animation: rise-in .2s both; }
+.picker-list button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 4px 10px; border-radius: 8px; text-align: left; font-size: .84rem; }
+.picker-list button svg { flex: none; color: var(--c); }
+.picker-list button:hover, .picker-list button:focus-visible { background: color-mix(in srgb, var(--c) 13%, transparent); }
+.picker-list button[aria-pressed='true'] { background: color-mix(in srgb, var(--c) 22%, transparent); font-weight: 600; }
+.picker-list button[aria-pressed='true']::after { content: '✓'; margin-left: auto; color: var(--c); }
+
+/* room for the pickers; the form scrolls without a bar */
+dialog:has(.picker) { width: min(440px, 94vw); scrollbar-width: none; }
+
+/* date fields keep the look of the other inputs */
+.date-label { display: flex; flex-direction: column; gap: 4px; flex: 1; font-size: .85rem; color: var(--soft); }
+.date-input { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #ddd0bd; background: #fff; color: var(--ink); font-size: 14px; text-align: left; }
+.date-input svg { color: var(--ink); }
+:root[data-theme='plum'] .date-input { background: var(--empty); border-color: transparent; }
+
+/* the card that opens from a date */
+.date-card:popover-open { display: flex; }
+.date-card { position: fixed; inset: auto; margin: 0; max-height: calc(100vh - 16px); flex-direction: column; gap: 8px; padding: 12px; overflow-y: auto; scrollbar-width: none; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 400; box-shadow: 0 18px 36px -16px #0008; animation: pop-in .22s cubic-bezier(.3, 1.3, .5, 1); }
+.date-head { display: flex; align-items: center; gap: 4px; margin: 0; }
+.date-card .title { display: flex; align-items: baseline; gap: 5px; margin-right: auto; padding: 2px 6px; border-radius: 9px; }
+.date-card .title b { font: 1.35rem/1 var(--serif); }
+.date-card .title small { font-size: .85rem; color: var(--soft); }
+.date-card .title svg { align-self: center; color: var(--soft); }
+.date-card .title:hover, .date-card .arrow:hover { background: var(--empty); }
+.date-card .arrow { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+.date-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; animation: rise-in .2s both; }
+.date-grid i { padding-bottom: 2px; text-align: center; font-style: normal; font-size: .66rem; font-weight: 600; color: var(--soft); }
+.date-grid button { aspect-ratio: 1; padding: 0; display: grid; place-items: center; border-radius: 50%; font-size: .8rem; transition: background .15s, scale .15s; }
+.date-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 0; animation: rise-in .2s both; }
+.date-months button { padding: 14px 0; border-radius: 12px; font-size: .84rem; }
+.date-grid button:hover, .date-months button:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.date-grid button:active { scale: .88; }
+.date-grid button.out { color: var(--soft); opacity: .45; }
+.date-grid button.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.date-grid button[aria-pressed='true'], .date-months button[aria-pressed='true'] { background: var(--accent); color: #fff; opacity: 1; }
+.date-foot { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.date-foot button { padding: 4px 12px; border-radius: 99px; font-size: .78rem; font-weight: 600; }
+.date-foot .clear { color: var(--soft); }
+.date-foot .go-today { margin-left: auto; color: var(--accent); }
+.date-foot button:hover { background: var(--empty); }
+
+/* side column keeps its own height however long the habit list grows */
+@media (min-width: 1101px) {
+  .side { align-self: start; }
+  .water { flex: none; }
+}
+@media (min-width: 1101px) and (min-height: 760px) { .side { position: sticky; top: 12px; } }
+
+/* add a tracker: the scrollbar stays off the rounded corners */
+.group h3 { font-size: .82rem; color: var(--soft); margin: 14px 0 8px; }
+.group > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tracker { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); font-size: .8rem; transition: background .25s, scale .15s; }
+.tracker > svg:first-child { color: var(--c); }
+.tracker:active { scale: .94; }
+.tracker[aria-pressed='true'] { background: color-mix(in srgb, var(--c) 18%, var(--card)); border-color: transparent; }
+dialog.wide { scrollbar-width: none; }

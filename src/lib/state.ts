@@ -7,9 +7,9 @@ export interface Item { id: string; updatedAt: number; deleted?: boolean; sample
 export interface Task extends Item { title: string; day: string; done: boolean }
 export type Repeat = 'daily' | 'weekdays' | 'weekly'
 /** An empty time means all day. A repeating event starts on its day. */
-export interface Event extends Item { title: string; day: string; time: string; end?: string; color?: string; repeat?: Repeat }
+export interface Event extends Item { title: string; day: string; time: string; end?: string; color?: string; repeat?: Repeat; doneDays?: string[] }
 export interface Book extends Item { title: string; author: string; page: number; pages: number; color: string; note?: string }
-export interface Goal extends Item { title: string; current: number; target: number; unit: string; category?: string; deadline?: string; why?: string; kind?: 'count' | 'steps'; habitId?: string; since?: string; steps?: { id: string; title: string; done: boolean }[] }
+export interface Goal extends Item { title: string; current: number; target: number; unit: string; category?: string; deadline?: string; why?: string; kind?: 'count' | 'steps'; habitId?: string; since?: string; steps?: { id: string; title: string; done: boolean; date?: string }[] }
 export interface Vision extends Item { title: string; note: string; color: string }
 export interface Money extends Item { title: string; amount: number; day: string }
 

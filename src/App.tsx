@@ -103,7 +103,8 @@ export default function App() {
 
   const today = dayKey(now)
   const week = lastDays(today, 7)
-  const habits = state.habits.filter((h) => !h.deleted)
+  // Water leads the list, so adding it back does not leave it at the very bottom.
+  const habits = state.habits.filter((h) => !h.deleted).sort((a, b) => Number(isWater(b)) - Number(isWater(a)))
   const habit = (icon: string) => habits.find((h) => h.icon === icon)
 
   const liveValue = (h: Habit) => {

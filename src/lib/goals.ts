@@ -7,6 +7,13 @@ export const CATEGORIES = [
   { id: 'money', label: 'Money', color: '#7da384', icon: 'save' },
   { id: 'health', label: 'Health & Body', color: '#cc8463', icon: 'move' },
   { id: 'people', label: 'People', color: '#c96b8a', icon: 'call' },
+  { id: 'family', label: 'Family', color: '#b97fa8', icon: 'family' },
+  { id: 'home', label: 'Home', color: '#a98a6a', icon: 'home' },
+  { id: 'travel', label: 'Travel', color: '#4f93b8', icon: 'travel' },
+  { id: 'creative', label: 'Creativity', color: '#d2753f', icon: 'creative' },
+  { id: 'self', label: 'Self-care', color: '#cf7d9c', icon: 'care' },
+  { id: 'spirit', label: 'Spirituality', color: '#7f86c4', icon: 'spirit' },
+  { id: 'fun', label: 'Fun & Adventure', color: '#c99a32', icon: 'fun' },
 ]
 
 export const categoryOf = (g: Goal) => CATEGORIES.find((c) => c.id === g.category) ?? CATEGORIES[1]
@@ -38,5 +45,12 @@ export function progressOf(g: Goal, s: Sources) {
 
 /** The quarter marks passed when progress moves from one value to another, highest first. */
 export const crossed = (before: number, after: number) => [1, 0.75, 0.5, 0.25].filter((m) => before < m && after >= m)
+
+/** Moves one item to another place in the list. */
+export function move<T>(list: T[], from: number, to: number): T[] {
+  const next = [...list]
+  next.splice(to, 0, ...next.splice(from, 1))
+  return next
+}
 
 export const amount = (n: number, unit: string) => (/^[₹$€£]$/.test(unit) ? `${unit}${n.toLocaleString('en-IN')}` : `${n.toLocaleString()} ${unit}`)

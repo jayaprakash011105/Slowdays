@@ -16,6 +16,13 @@ export function occursOn(e: Event, day: string): boolean {
   return weekday(day) === weekday(e.day)
 }
 
+/** A repeating event is ticked off one day at a time. */
+export const isEventDone = (e: Event, day: string) => !!e.doneDays?.includes(day)
+export const toggleDone = (e: Event, day: string): Event => ({
+  ...e,
+  doneDays: isEventDone(e, day) ? e.doneDays!.filter((d) => d !== day) : [...(e.doneDays ?? []), day],
+})
+
 /** Events on one day, all-day ones first, then by start time. */
 export const eventsOn = (events: Event[], day: string) => events.filter((e) => occursOn(e, day)).sort((a, b) => a.time.localeCompare(b.time))
 

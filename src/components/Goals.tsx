@@ -1,19 +1,24 @@
-import { CalendarClock, Check, Link2, Minus, MoreHorizontal, Plus, X } from 'lucide-react'
-import { useState } from 'react'
-import { amount, BOOKS, categoryOf, CATEGORIES, counted, crossed, progressOf } from '../lib/goals'
+import { CalendarClock, Check, ChevronDown, Compass, GripVertical, HouseIcon, Link2, Minus, MoreHorizontal, Hash, ListChecks, Palette, PartyPopper, Library, PenLine, Plane, Plus, Users, X } from 'lucide-react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { amount, BOOKS, categoryOf, CATEGORIES, counted, crossed, move, progressOf } from '../lib/goals'
 import { Goal, live, Vision } from '../lib/state'
 import { Store } from '../lib/store'
 import { HABIT_ICONS } from './icons'
 import Modal, { FormModal } from './Modal'
+import { DatePick, shortDate } from './DateCard'
 import { toast } from './Toasts'
 
-const month = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+const AREA_ICONS = { ...HABIT_ICONS, family: Users, home: HouseIcon, travel: Plane, creative: Palette, spirit: Compass, fun: PartyPopper }
 
-function GoalCard({ store, goal, today, order, onEdit }: { store: Store; goal: Goal; today: string; order: number; onEdit: () => void }) {
+
+
+function GoalCard({ store, goal, today, place, onEdit }: { store: Store; goal: Goal; today: string; place: number; onEdit: () => void }) {
   const [party, setParty] = useState(0)
   const [step, setStep] = useState('')
+  const [stepDate, setStepDate] = useState('')
+  const [order, setDragOrder] = useState<NonNullable<Goal['steps']> | null>(null)
   const kind = categoryOf(goal)
-  const Icon = HABIT_ICONS[kind.icon as keyof typeof HABIT_ICONS] ?? HABIT_ICONS.care
+  const Icon = AREA_ICONS[kind.icon as keyof typeof AREA_ICONS] ?? AREA_ICONS.care
   const { current, target, share } = progressOf(goal, store.state)
   const steps = goal.steps ?? []
   const habit = store.state.habits.find((h) => h.id === goal.habitId && !h.deleted)
@@ -37,16 +42,47 @@ function GoalCard({ store, goal, today, order, onEdit }: { store: Store; goal: G
     if (next.length) cheer(next.filter((x) => x.done).length / next.length)
     store.put('goals', { ...goal, steps: next })
   }
+  // The list follows the finger while dragging and is saved on release.
+  const drag = (e: React.PointerEvent, id: string) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const list = e.currentTarget.closest('ul')!
+    let next = steps
+    setDragOrder(next)
+    const onMove = (ev: PointerEvent) => {
+      const rows = [...list.querySelectorAll<HTMLElement>('li')]
+      const over = rows.findIndex((li) => { const r = li.getBoundingClientRect(); return ev.clientY >= r.top && ev.clientY < r.bottom })
+      const from = next.findIndex((x) => x.id === id)
+      if (over < 0 || over === from) return
+      next = move(next, from, over)
+      setDragOrder(next)
+    }
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      setDragOrder(null)
+      if (next !== steps) store.put('goals', { ...goal, steps: next })
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+  }
+  const nudgeStep = (e: React.KeyboardEvent, i: number) => {
+    const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1
+    if (to < 0 || to >= steps.length) return
+    e.preventDefault()
+    store.put('goals', { ...goal, steps: move(steps, i, to) })
+  }
   const late = goal.deadline && goal.deadline < today && share < 1
 
   return (
-    <article className="card goal" style={{ '--c': kind.color, order } as React.CSSProperties}>
+    <article className="card goal" style={{ '--c': kind.color, order: place } as React.CSSProperties}>
       <header>
         <span className="goal-icon"><Icon size={20} strokeWidth={1.7} /></span>
         <div>
-          <p className="meta"><b>{kind.label}</b>{goal.deadline && <span className={late ? 'late' : ''}><CalendarClock size={12} /> by {month(goal.deadline)}</span>}</p>
+          <p className="meta"><b>{kind.label}</b>{goal.deadline && <span className={late ? 'late' : ''}><CalendarClock size={12} /> by {shortDate(goal.deadline)}</span>}</p>
           <h2>{goal.title}</h2>
-          {goal.why && <p className="why">“{goal.why}”</p>}
         </div>
         <div className="ring-big" role="img" aria-label={`${Math.round(share * 100)}% done`}>
           <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" /><circle className="arc" cx="32" cy="32" r="28" pathLength="100" strokeDasharray={`${share * 100} 100`} opacity={share ? 1 : 0} /></svg>
@@ -58,17 +94,20 @@ function GoalCard({ store, goal, today, order, onEdit }: { store: Store; goal: G
       {goal.kind === 'steps' ? (
         <>
           <ul>
-            {steps.map((s) => (
-              <li key={s.id} className={s.done ? 'done' : ''}>
+            {(order ?? steps).map((s, i) => (
+              <li key={s.id} className={`${s.done ? 'done' : ''} ${order ? 'sorting' : ''}`}>
+                <button className="grip" onPointerDown={(e) => drag(e, s.id)} onKeyDown={(e) => nudgeStep(e, i)} aria-label={`Move ${s.title}, use up and down arrows`} title="Drag to reorder"><GripVertical size={14} /></button>
                 <button className="tick" aria-pressed={s.done} aria-label={`${s.done ? 'Undo' : 'Finish'} ${s.title}`} onClick={() => saveSteps(steps.map((x) => (x.id === s.id ? { ...x, done: !x.done } : x)))}>{s.done && <Check size={12} />}</button>
                 <span>{s.title}</span>
+                <DatePick chip clearable value={s.date} label={`Date for ${s.title}`} late={!s.done && !!s.date && (s.date < today || (!!goal.deadline && s.date > goal.deadline))} onChange={(date) => saveSteps(steps.map((x) => (x.id === s.id ? { ...x, date: date || undefined } : x)))} />
                 <button className="x" onClick={() => saveSteps(steps.filter((x) => x.id !== s.id))} aria-label={`Remove ${s.title}`}><X size={13} /></button>
               </li>
             ))}
           </ul>
-          <form className="milestone" onSubmit={(e) => { e.preventDefault(); if (!step.trim()) return; store.put('goals', { ...goal, steps: [...steps, { id: crypto.randomUUID(), title: step.trim(), done: false }] }); setStep('') }}>
+          <form className="milestone" onSubmit={(e) => { e.preventDefault(); if (!step.trim()) return; store.put('goals', { ...goal, steps: [...steps, { id: crypto.randomUUID(), title: step.trim(), done: false, date: stepDate || undefined }] }); setStep(''); setStepDate('') }}>
             <Plus size={15} />
             <input value={step} onChange={(e) => setStep(e.target.value)} placeholder="Add a milestone" aria-label={`New milestone for ${goal.title}`} maxLength={80} />
+            <DatePick chip clearable value={stepDate} label="Date for the new milestone" onChange={setStepDate} />
           </form>
         </>
       ) : (
@@ -87,8 +126,54 @@ function GoalCard({ store, goal, today, order, onEdit }: { store: Store; goal: G
   )
 }
 
+type Choice = { value: string; label: string; color: string; Icon: typeof Check }
+
+/** A compact dropdown. Its list floats above the form, so opening it moves nothing. */
+function Picker({ label, value, choices, onPick }: { label: string; value: string; choices: Choice[]; onPick: (value: string) => void }) {
+  const id = useId()
+  const button = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const now = choices.find((c) => c.value === value) ?? choices[0]
+
+  // Sits under the button, or above it when there is more room there.
+  useLayoutEffect(() => {
+    if (!open || !button.current || !list.current) return
+    const r = button.current.getBoundingClientRect()
+    const below = window.innerHeight - r.bottom - 14
+    const up = below < 220 && r.top - 14 > below
+    Object.assign(list.current.style, {
+      left: `${r.left}px`, width: `${r.width}px`, maxHeight: `${Math.min(240, up ? r.top - 14 : below)}px`,
+      top: up ? 'auto' : `${r.bottom + 6}px`, bottom: up ? `${window.innerHeight - r.top + 6}px` : 'auto',
+    })
+    const close = (e: Event) => e.target !== list.current && list.current?.hidePopover()
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return () => { window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close) }
+  }, [open])
+
+  return (
+    <div className="picker">
+      <button type="button" ref={button} className="picker-now" popoverTarget={id} aria-expanded={open} style={{ '--c': now.color } as React.CSSProperties}>
+        <i><now.Icon size={14} /></i>
+        <span><small>{label}</small>{now.label}</span>
+        <ChevronDown size={15} />
+      </button>
+      <div id={id} ref={list} popover="auto" className="picker-list" role="group" aria-label={label} onToggle={(e) => setOpen(e.newState === 'open')}>
+        {choices.map((c) => (
+          <button type="button" key={c.value} aria-pressed={c.value === now.value} style={{ '--c': c.color } as React.CSSProperties} onClick={() => { onPick(c.value); list.current?.hidePopover() }}>
+            <c.Icon size={13} />{c.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const iconFor = (name: string) => AREA_ICONS[name as keyof typeof AREA_ICONS] ?? AREA_ICONS.care
+
 function GoalForm({ store, goal, today, onClose }: { store: Store; goal: Partial<Goal>; today: string; onClose: () => void }) {
-  const [g, setG] = useState<Partial<Goal>>(() => ({ title: '', kind: 'count', target: 12, unit: 'times', category: 'growth', current: 0, deadline: '2027-12-31', why: '', habitId: '', ...goal }))
+  const [g, setG] = useState<Partial<Goal>>(() => ({ title: '', kind: 'count', target: 12, unit: 'times', category: 'growth', current: 0, deadline: '2027-12-31', habitId: '', ...goal }))
   const set = (p: Partial<Goal>) => setG((x) => ({ ...x, ...p }))
   const habits = store.state.habits.filter((h) => !h.deleted)
   return (
@@ -102,23 +187,25 @@ function GoalForm({ store, goal, today, onClose }: { store: Store; goal: Partial
         onClose()
       }}>
         <label>Goal<input value={g.title} onChange={(e) => set({ title: e.target.value })} maxLength={60} required autoFocus /></label>
-        <label>Why it matters (optional)<input value={g.why} onChange={(e) => set({ why: e.target.value })} maxLength={100} /></label>
+        <Picker label="Area" value={g.category!} onPick={(category) => set({ category })} choices={CATEGORIES.map((c) => ({ value: c.id, label: c.label, color: c.color, Icon: iconFor(c.icon) }))} />
         <div className="row">
-          <label>Area<select value={g.category} onChange={(e) => set({ category: e.target.value })}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
-          <label>Finish by<input type="date" value={g.deadline} onChange={(e) => set({ deadline: e.target.value })} /></label>
+          <div className="date-label">Finish by<DatePick label="Finish by" value={g.deadline} clearable onChange={(deadline) => set({ deadline })} /></div>
         </div>
-        <label>Track with<select value={g.kind} onChange={(e) => set({ kind: e.target.value as Goal['kind'] })}><option value="count">A number</option><option value="steps">Milestones to tick off</option></select></label>
+        <Picker label="Track with" value={g.kind!} onPick={(kind) => set({ kind: kind as Goal['kind'] })} choices={[
+          { value: 'count', label: 'A number', color: 'var(--accent)', Icon: Hash },
+          { value: 'steps', label: 'Milestones to tick off', color: 'var(--accent)', Icon: ListChecks },
+        ]} />
         {g.kind === 'count' && (
           <>
             <div className="row">
               <label>Target<input type="number" min={1} value={g.target} onChange={(e) => set({ target: Number(e.target.value) })} required /></label>
               <label>Counted in<input value={g.unit} onChange={(e) => set({ unit: e.target.value })} maxLength={16} required /></label>
             </div>
-            <label>Count automatically from<select value={g.habitId} onChange={(e) => set({ habitId: e.target.value })}>
-              <option value="">Nothing, I'll add it myself</option>
-              <option value={BOOKS}>Books finished in the library</option>
-              {habits.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
-            </select></label>
+            <Picker label="Count automatically from" value={g.habitId!} onPick={(habitId) => set({ habitId })} choices={[
+              { value: '', label: 'Add it myself', color: '#9a8c7c', Icon: PenLine },
+              { value: BOOKS, label: 'Library books', color: '#5f8f95', Icon: Library },
+              ...habits.map((h) => ({ value: h.id, label: h.name, color: h.color, Icon: iconFor(h.icon) })),
+            ]} />
           </>
         )}
         <footer>
@@ -184,7 +271,7 @@ export default function Goals({ store, today }: { store: Store; today: string })
         <div className="goal-columns">
           {[0, 1].map((side) => (
             <div key={side}>
-              {goals.map((g, i) => i % 2 === side && <GoalCard key={g.id} store={store} goal={g} today={today} order={i} onEdit={() => setEditing(g)} />)}
+              {goals.map((g, i) => i % 2 === side && <GoalCard key={g.id} store={store} goal={g} today={today} place={i} onEdit={() => setEditing(g)} />)}
             </div>
           ))}
           {goals.length === 0 && <p>No goals yet. Press “Goal” to start one.</p>}

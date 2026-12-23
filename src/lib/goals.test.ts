@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { amount, crossed, progressOf } from './goals'
+import { amount, crossed, move, progressOf } from './goals'
 
 const habits = [{ id: 'm', name: 'Meditate', icon: 'mind', color: '', kind: 'timer' as const, target: 10, unit: 'min', createdAt: '2026-12-01', updatedAt: 0 }]
 const logs = { '2026-12-01': { m: { value: 10, updatedAt: 0 } }, '2026-12-20': { m: { value: 20, updatedAt: 0 } }, '2026-12-21': { m: { value: 4, updatedAt: 0 } } }
@@ -20,4 +20,9 @@ test('milestone goals move by ticked steps', () => {
 test('quarter marks and money', () => {
   expect(crossed(0.2, 0.55)).toEqual([0.5, 0.25])
   expect(amount(100000, '₹')).toBe('₹1,00,000')
+})
+
+test('milestones can be moved up or down', () => {
+  expect(move(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b'])
+  expect(move(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c'])
 })

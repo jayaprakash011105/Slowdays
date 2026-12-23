@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { addMonths, monthDays, occursOn, place, weekDays } from './calendar'
+import { addMonths, isEventDone, monthDays, occursOn, toggleDone, place, weekDays } from './calendar'
 
 const ev = (id: string, time: string, end?: string, repeat?: 'daily' | 'weekdays' | 'weekly') => ({ id, title: id, day: '2026-12-21', time, end, repeat, updatedAt: 0 })
 
@@ -21,4 +21,10 @@ test('weeks start on Monday and months are whole weeks', () => {
   const days = monthDays('2026-12-22')
   expect([days[0], days.at(-1), days.length]).toEqual(['2026-11-30', '2027-01-03', 35])
   expect(addMonths('2027-01-31', 1)).toBe('2027-02-28')
+})
+
+test('ticking a repeat only finishes that day', () => {
+  const done = toggleDone(ev('a', '09:00', undefined, 'daily'), '2026-12-22')
+  expect([isEventDone(done, '2026-12-22'), isEventDone(done, '2026-12-23')]).toEqual([true, false])
+  expect(isEventDone(toggleDone(done, '2026-12-22'), '2026-12-22')).toBe(false)
 })

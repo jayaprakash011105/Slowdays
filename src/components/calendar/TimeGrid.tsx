@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef } from 'react'
-import { colorOf, eventsOn, place, span, toTime } from '../../lib/calendar'
+import { colorOf, eventsOn, isEventDone, place, span, toTime } from '../../lib/calendar'
 import { isDone } from '../../lib/habits'
 import { Event, live } from '../../lib/state'
 import { Store } from '../../lib/store'
 import { clock } from '../cards/Day'
 import { Draft } from './EventForm'
+import { EventPill, finishEvent, Tick, TodoPill } from './EventPill'
 
 const HOUR = 52
 
@@ -51,9 +52,9 @@ export default function TimeGrid({ store, days, today, now, onEdit, onDay }: Pro
           <div className="cal-row all-day">
             <span>all day</span>
             {days.map((day) => (
-              <div key={day} onClick={(e) => e.target === e.currentTarget && onEdit({ day, time: '' })}>
-                {eventsOn(events, day).filter((e) => !e.time).map((e) => <button key={e.id} className="ev" style={{ '--c': colorOf(e) } as React.CSSProperties} onClick={() => onEdit(e)}>{e.title}</button>)}
-                {tasks.filter((t) => t.day === day).map((t) => <button key={t.id} className={`todo ${t.done ? 'done' : ''}`} aria-pressed={t.done} onClick={() => store.put('tasks', { ...t, done: !t.done })}>{t.title}</button>)}
+              <div key={day} onClick={(e) => e.target === e.currentTarget && onEdit({ day, time: '', todo: true })}>
+                {eventsOn(events, day).filter((e) => !e.time).map((e) => <EventPill key={e.id} store={store} event={e} day={day} onEdit={() => onEdit(e)} />)}
+                {tasks.filter((t) => t.day === day).map((t) => <TodoPill key={t.id} store={store} task={t} />)}
               </div>
             ))}
           </div>
@@ -66,13 +67,15 @@ export default function TimeGrid({ store, days, today, now, onEdit, onDay }: Pro
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); drop(day, e.currentTarget, e.dataTransfer.getData('text/plain'), e.clientY) }}>
               {place(eventsOn(events, day)).map(({ event, from, to, lane, lanes }) => (
-                <button key={event.id} className={`ev block ${to - from < 45 ? 'short' : ''}`} draggable={!event.repeat}
+                <div key={event.id} className={`ev block ${to - from < 45 ? 'short' : ''} ${isEventDone(event, day) ? 'done' : ''}`} draggable={!event.repeat}
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', JSON.stringify({ id: event.id, grab: e.clientY - e.currentTarget.getBoundingClientRect().top }))}
-                  onClick={() => onEdit(event as Event)}
                   style={{ '--c': colorOf(event), top: (from / 60) * HOUR, height: ((to - from) / 60) * HOUR - 2, left: `${(lane / lanes) * 100}%`, width: `calc(${100 / lanes}% - 3px)` } as React.CSSProperties}>
-                  <b>{event.title}</b>
-                  <span>{clock(event.time)} – {clock(toTime(to))}</span>
-                </button>
+                  <button className="open" onClick={() => onEdit(event as Event)}>
+                    <b>{event.title}</b>
+                    <span>{clock(event.time)} – {clock(toTime(to))}</span>
+                  </button>
+                  <Tick done={isEventDone(event, day)} title={event.title} onClick={() => finishEvent(store, event, day)} />
+                </div>
               ))}
               {day === today && <i className="now-line" style={{ top: ((now.getHours() * 60 + now.getMinutes()) / 60) * HOUR }} />}
             </div>
