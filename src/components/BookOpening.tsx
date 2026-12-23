@@ -7,7 +7,7 @@ const LEAVES = [0, 1, 2]
  * The closed book comes forward from where it was tapped, its cover swings open and a few
  * pages flip past. The reading view then takes its place at the same size.
  */
-export function BookOpening({ book, from, ink, art, onDone }: { book: Book; from: DOMRect; ink: string; art: React.ReactNode; onDone: () => void }) {
+export function BookOpening({ book, from, to, ink, art, onDone }: { book: Pick<Book, 'title' | 'author' | 'color'>; from: DOMRect; to?: DOMRect; ink: string; art: React.ReactNode; onDone: () => void }) {
   const stage = useRef<HTMLDialogElement>(null)
   const volume = useRef<HTMLDivElement>(null)
   const done = useRef(onDone)
@@ -20,13 +20,14 @@ export function BookOpening({ book, from, ink, art, onDone }: { book: Book; from
 
     // The same box the reading view will use: two pages side by side, or one on a phone.
     const narrow = window.innerWidth <= 700
-    const spread = Math.min(680, window.innerWidth * 0.94)
+    // `to` is where an open book already lies on the page; without it the book opens in the middle of the screen.
+    const spread = to?.width ?? Math.min(680, window.innerWidth * 0.94)
     const width = narrow ? spread : spread / 2
-    const height = Math.min(470, window.innerHeight * 0.9)
+    const height = to && !narrow ? to.height : Math.min(470, to?.height ?? window.innerHeight * 0.9)
     // The reading view centres in the page without its scrollbar, so this must too.
     const page = document.documentElement.clientWidth
-    const left = narrow ? (page - width) / 2 : page / 2
-    const top = (window.innerHeight - height) / 2
+    const left = to ? to.left + (narrow ? 0 : width) : narrow ? (page - width) / 2 : page / 2
+    const top = to?.top ?? (window.innerHeight - height) / 2
     Object.assign(el.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` })
 
     const start = `translate(${from.left - left}px, ${from.top - top}px) scale(${from.width / width}, ${from.height / height})`
@@ -54,7 +55,7 @@ export function BookOpening({ book, from, ink, art, onDone }: { book: Book; from
   }, [from])
 
   return (
-    <dialog ref={stage} className="opening" aria-label={`Opening ${book.title}`} onClick={onDone} onCancel={(e) => { e.preventDefault(); onDone() }}>
+    <dialog ref={stage} className={to ? 'opening inline' : 'opening'} style={to && ({ '--bind': book.color } as React.CSSProperties)} aria-label={`Opening ${book.title}`} onClick={onDone} onCancel={(e) => { e.preventDefault(); onDone() }}>
       <div className="op-book" ref={volume}>
         <div className="op-under" />
         {LEAVES.map((i) => <div key={i} className="op-leaf" style={{ zIndex: LEAVES.length - i }} />)}

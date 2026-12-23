@@ -21,6 +21,8 @@ export interface Vision extends Item {
   /** Where it was dragged to on the canvas: x as a share of the free width, y in pixels. */
   x?: number; y?: number
 }
+export interface Notebook extends Item { name: string; color: string; art: number }
+export interface Note extends Item { book: string; title: string; body: string; day: string; pinned?: boolean }
 export interface Money extends Item { title: string; amount: number; day: string; category?: string; income?: boolean; billId?: string }
 /** Something paid every month, on the same day of it. */
 export interface Bill extends Item { title: string; amount: number; dueDay: number }
@@ -48,6 +50,8 @@ export interface State {
   books: Book[]
   goals: Goal[]
   visions: Vision[]
+  notebooks: Notebook[]
+  notes: Note[]
   money: Money[]
   bills: Bill[]
   sleep: Record<string, number>
@@ -56,7 +60,7 @@ export interface State {
   journal: Record<string, { good: string[]; mind: string; tags?: string[]; updatedAt: number }>
 }
 
-export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'money' | 'bills'
+export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'money' | 'bills' | 'notebooks' | 'notes'
 
 const starter = (id: string, name: string, icon: string, color: string, kind: Habit['kind'] = 'check', target = 1, unit = ''): Habit =>
   ({ id, name, icon, color, kind, target, unit, createdAt: dayKey(), updatedAt: 0 })
@@ -109,6 +113,10 @@ function samples() {
       { ...base('v1'), title: 'A calmer morning', note: 'No phone first hour', color: '#c98a62' },
       { ...base('v2'), title: 'A week by the sea', note: 'Start saving', color: '#8c80b5' },
     ],
+    // The shelf starts with real books, not samples, so clearing the examples never strands a page written in one.
+    notebooks: ([['ideas', 'Ideas', '#8d2f55', 0], ['lists', 'Lists', '#4f6d46', 4], ['gifts', 'Gifts', '#2f6591', 3], ['recipes', 'Recipes', '#b9813a', 1]] as const)
+      .map(([id, name, color, art]): Notebook => ({ id: `nb-${id}`, updatedAt: 0, name, color, art })),
+    notes: [{ ...base('n0'), book: 'nb-ideas', title: 'Ideas for January', body: 'Start slow. Walk before work,\nand keep Sundays free.\n[x] Buy a notebook\n[ ] Book the dentist', day: today }] as Note[],
     money: [] as Money[],
     bills: [] as Bill[],
   }
@@ -148,6 +156,12 @@ export function migrate(saved: Partial<State>): State {
     return { ...now, createdAt: h.createdAt }
   })
   toLitres(next)
+  // To-do lines used to be kept apart from the writing; they are now lines of the page.
+  next.notes = next.notes.map((n) => {
+    const { checks, ...rest } = n as Note & { checks?: { text: string; done: boolean }[] }
+    if (!checks) return n
+    return { ...rest, body: [rest.body, ...checks.map((c) => `[${c.done ? 'x' : ' '}] ${c.text}`)].filter(Boolean).join('\n') }
+  })
   // Untouched example goals are swapped for the fuller set.
   if (next.goals.some((g) => g.sample && !g.category)) next.goals = [...next.goals.filter((g) => !g.sample), ...base.goals]
   // Fill the shelves for anyone still on the example books.

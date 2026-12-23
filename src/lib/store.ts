@@ -70,7 +70,7 @@ export function useStore() {
     clearSamples: () =>
       setState((s) => {
         const keep = <T extends { sample?: boolean }>(l: T[]) => l.filter((x) => !x.sample)
-        return { ...s, tasks: keep(s.tasks), events: keep(s.events), books: keep(s.books), goals: keep(s.goals), visions: keep(s.visions) }
+        return { ...s, tasks: keep(s.tasks), events: keep(s.events), books: keep(s.books), goals: keep(s.goals), visions: keep(s.visions), notes: keep(s.notes) }
       }),
     setValue: (id: string, day: string, value: number) => setState((s) => withValue(s, id, day, value)),
     addValue: (id: string, day: string, delta: number) => setState((s) => withValue(s, id, day, valueOn(s.logs, id, day) + delta)),
