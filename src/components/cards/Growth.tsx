@@ -1,4 +1,5 @@
 import { BookOpen, Flame, Leaf, Plus, Snowflake, Target, X } from 'lucide-react'
+import { amount, categoryOf, counted, progressOf } from '../../lib/goals'
 import { useEffect, useState } from 'react'
 import { addDays } from '../../lib/dates'
 import { Habit, isDone, Logs } from '../../lib/habits'
@@ -125,17 +126,25 @@ export function GoalsCard({ store, onOpen }: { store: Store; onOpen: () => void 
     <section className="card goals">
       <header><h2>Goals</h2><button className="round" onClick={() => setAdding(true)} aria-label="Add goal"><Plus size={17} /></button><button className="all" onClick={onOpen}>See all</button></header>
       <ul>
-        {goals.slice(0, 3).map((g, i) => (
-          <li key={g.id} style={{ '--c': ['#9678b0', '#607fa3', '#6f9a7a'][i] } as React.CSSProperties}>
-            <button className="ring-goal" onClick={() => store.put('goals', { ...g, current: Math.min(g.target, g.current + 1) })} aria-label={`Add one to ${g.title}`}>
-              <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" /><circle className="arc" cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${(g.current / g.target) * 100} 100`} opacity={g.current ? 1 : 0} /></svg>
-              {/book/i.test(g.unit) ? <BookOpen className="what" size={15} /> : /session|minute/i.test(g.unit) ? <Leaf className="what" size={15} /> : <Target className="what" size={15} />}
-              <Plus className="more" size={15} />
-            </button>
-            <div><b>{g.title}</b><small>{g.current} {g.unit} / {g.target} {g.unit}</small></div>
-            <button className="drop" onClick={() => store.remove('goals', g.id)} aria-label={`Remove ${g.title}`}><X size={13} /></button>
-          </li>
-        ))}
+        {goals.slice(0, 3).map((g) => {
+          const p = progressOf(g, store.state)
+          const next = g.kind === 'steps' ? g.steps?.find((x) => !x.done) : undefined
+          const addOne = () => {
+            if (g.kind === 'steps') { if (next) store.put('goals', { ...g, steps: g.steps!.map((x) => (x.id === next.id ? { ...x, done: true } : x)) }) }
+            else store.put('goals', { ...g, current: +(Math.min(g.target, p.current + 1) - counted(g, store.state)).toFixed(1) })
+          }
+          return (
+            <li key={g.id} style={{ '--c': categoryOf(g).color } as React.CSSProperties}>
+              <button className="ring-goal" onClick={addOne} disabled={p.share >= 1} aria-label={next ? `Finish ${next.title}` : `Add one to ${g.title}`}>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" /><circle className="arc" cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${p.share * 100} 100`} opacity={p.share ? 1 : 0} /></svg>
+                {/book/i.test(g.unit) ? <BookOpen className="what" size={15} /> : /session|minute/i.test(g.unit) ? <Leaf className="what" size={15} /> : <Target className="what" size={15} />}
+                <Plus className="more" size={15} />
+              </button>
+              <div><b>{g.title}</b><small>{g.kind === 'steps' ? `${p.current} of ${p.target} milestones` : `${amount(p.current, g.unit)} of ${amount(p.target, g.unit)}`}</small></div>
+              <button className="drop" onClick={() => store.remove('goals', g.id)} aria-label={`Remove ${g.title}`}><X size={13} /></button>
+            </li>
+          )
+        })}
         {goals.length === 0 && <li>No goals yet.</li>}
       </ul>
       {adding && <FormModal title="New goal" onClose={() => setAdding(false)} fields={[{ name: 'title', label: 'Goal' }, { name: 'target', label: 'Target number', type: 'number', value: '12' }, { name: 'unit', label: 'Counted in', value: 'times' }]}

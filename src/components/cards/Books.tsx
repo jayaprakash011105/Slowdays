@@ -4,6 +4,7 @@ import { addDays, dayKey } from '../../lib/dates'
 import { Book, live } from '../../lib/state'
 import { Store } from '../../lib/store'
 import Modal, { FormModal } from '../Modal'
+import { spineAt } from '../../lib/shelf'
 import { toast } from '../Toasts'
 import { usePageTurns } from '../usePageTurns'
 
@@ -75,6 +76,20 @@ const Spine = ({ book, art, onClick }: { book: Book; art: number; onClick: () =>
   </button>
 )
 
+/** Turns out one spine at a time, and only when the mouse itself moves. Touch keeps plain taps. */
+function turnOut(e: React.PointerEvent<HTMLDivElement>) {
+  if (e.pointerType !== 'mouse') return
+  const spines = [...e.currentTarget.querySelectorAll<HTMLElement>('.spine')]
+  if (!spines.length) return
+  const now = spines.findIndex((s) => s.classList.contains('open'))
+  const first = spines[0].getBoundingClientRect()
+  const next = spineAt(e.clientX - first.left, now, spines.length, parseFloat(getComputedStyle(e.currentTarget).columnGap) || 0)
+  if (next === now) return
+  spines[now]?.classList.remove('open')
+  spines[next]?.classList.add('open')
+}
+const turnBack = (e: React.PointerEvent<HTMLDivElement>) => e.currentTarget.querySelector('.spine.open')?.classList.remove('open')
+
 export function Library({ store, perDay, onRead, onOpen }: { store: Store; perDay: number; onRead: (pages: number) => void; onOpen: () => void }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
@@ -106,7 +121,7 @@ export function Library({ store, perDay, onRead, onOpen }: { store: Store; perDa
         <button className="round" onClick={() => setAdding(true)} aria-label="Add book"><Plus size={17} /></button>
         <button className="round" onClick={onOpen} aria-label="Open library"><ArrowUpRight size={17} /></button>
       </header>
-      <div className="shelf" ref={shelf}>
+      <div className="shelf" ref={shelf} onPointerMove={turnOut} onPointerLeave={turnBack}>
         {active ? (
           <button className="cover" style={{ background: active.color, color: ink(active.color) }} onClick={() => setOpenId(active.id)} aria-label={`Open ${active.title}, page ${active.page} of ${active.pages}`} title={`Page ${active.page} of ${active.pages}`}>
             <i className="ribbon" style={{ height: `${24 + (active.page / active.pages) * 76}px` }} /><b>{active.title}</b><small>{active.author}</small><Art i={books.indexOf(active)} />
@@ -126,7 +141,7 @@ export function Library({ store, perDay, onRead, onOpen }: { store: Store; perDa
           <path d="M22 56h36v8H22ZM25 64h30l-4 26H29Z" fill="#f3e6d3" />
         </svg>
       </div>
-      <div className="shelf">
+      <div className="shelf" onPointerMove={turnOut} onPointerLeave={turnBack}>
         {spines.slice(onTop).map((b) => <Spine key={b.id} book={b} art={books.indexOf(b) + 2} onClick={() => setOpenId(b.id)} />)}
         <div className="count">
           <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#e6dccb" strokeWidth="4" /><circle className="arc" cx="30" cy="30" r="24" fill="none" stroke="#b8434a" strokeWidth="4" pathLength="100" strokeDasharray={`${Math.min(100, (finished.length / goal) * 100)} 100`} transform="rotate(-90 30 30)" /></svg>

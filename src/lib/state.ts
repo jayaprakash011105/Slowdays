@@ -9,7 +9,7 @@ export type Repeat = 'daily' | 'weekdays' | 'weekly'
 /** An empty time means all day. A repeating event starts on its day. */
 export interface Event extends Item { title: string; day: string; time: string; end?: string; color?: string; repeat?: Repeat }
 export interface Book extends Item { title: string; author: string; page: number; pages: number; color: string; note?: string }
-export interface Goal extends Item { title: string; current: number; target: number; unit: string }
+export interface Goal extends Item { title: string; current: number; target: number; unit: string; category?: string; deadline?: string; why?: string; kind?: 'count' | 'steps'; habitId?: string; since?: string; steps?: { id: string; title: string; done: boolean }[] }
 export interface Vision extends Item { title: string; note: string; color: string }
 export interface Money extends Item { title: string; amount: number; day: string }
 
@@ -73,8 +73,14 @@ function samples() {
       ['Hamnet', "Maggie O'Farrell", 372, 372, '#6d2740'], ['Station Eleven', 'Emily St. John Mandel', 336, 336, '#52447a'], ['Small Things Like These', 'Claire Keegan', 128, 128, '#2f5f8a'],
     ] as const).map(([title, author, page, pages, color], i) => ({ ...base(`b${i}`), title, author, page, pages, color })),
     goals: [
-      { ...base('g0'), title: 'Read 24 books', current: 0, target: 24, unit: 'books' },
-      { ...base('g1'), title: 'Meditate 100 times', current: 0, target: 100, unit: 'sessions' },
+      { ...base('g1'), title: 'Meditate 100 times', why: 'A quieter head, one breath at a time.', category: 'mind', deadline: '2027-03-31', current: 0, target: 100, unit: 'sessions', habitId: 'meditate', since: today },
+      { ...base('g0'), title: 'Read 24 books', why: 'Less scrolling, more stories.', category: 'growth', deadline: '2027-08-31', current: 0, target: 24, unit: 'books' },
+      { ...base('g2'), title: 'Launch my newsletter', why: 'Share what I learn.', category: 'work', deadline: '2027-04-30', current: 0, target: 1, unit: 'steps', kind: 'steps' as const,
+        steps: ['Pick a name', 'Write three issues ahead', 'Design the template', 'Tell twenty friends', 'Hit send'].map((title, i) => ({ id: `s${i}`, title, done: false })) },
+      { ...base('g3'), title: 'Study a language for 100 hours', why: 'To order dinner without pointing.', category: 'growth', deadline: '2027-09-30', current: 0, target: 100, unit: 'hours', habitId: 'language', since: today },
+      { ...base('g4'), title: 'Run a 10K', why: 'Stronger than last year.', category: 'health', deadline: '2027-05-31', current: 0, target: 1, unit: 'steps', kind: 'steps' as const,
+        steps: ['Buy good shoes', 'Run 2 km without stopping', 'Run 5 km', 'Sign up for a race'].map((title, i) => ({ id: `r${i}`, title, done: false })) },
+      { ...base('g5'), title: 'Save a ₹1,00,000 safety net', why: 'Calm money, calm mind.', category: 'money', deadline: '2027-10-31', current: 0, target: 100000, unit: '₹' },
     ],
     visions: [
       { ...base('v0'), title: 'See the mountains', note: 'Pick a month', color: '#6f9a9f' },
@@ -119,6 +125,8 @@ export function migrate(saved: Partial<State>): State {
     return { ...now, createdAt: h.createdAt }
   })
   toLitres(next)
+  // Untouched example goals are swapped for the fuller set.
+  if (next.goals.some((g) => g.sample && !g.category)) next.goals = [...next.goals.filter((g) => !g.sample), ...base.goals]
   // Fill the shelves for anyone still on the example books.
   if (next.books.some((b) => b.sample)) next.books = [...next.books, ...base.books.filter((b) => !next.books.some((x) => x.id === b.id))]
   next.books = next.books.map((b) => (b.sample && !b.author ? { ...b, author: base.books.find((x) => x.id === b.id)?.author ?? '' } : b))

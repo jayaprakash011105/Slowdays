@@ -12,6 +12,7 @@ import Flower from './components/Flower'
 import HabitEditor from './components/HabitEditor'
 import HabitTile from './components/HabitTile'
 import Modal from './components/Modal'
+import Goals from './components/Goals'
 import Journal from './components/Journal'
 import Scene, { Phase, phaseFor } from './components/Scene'
 import Sidebar, { SECTIONS } from './components/Sidebar'
@@ -169,6 +170,8 @@ export default function App() {
           <Calendar store={store} today={today} now={now} initial={calendarView} />
         ) : section === 'journal' ? (
           <Journal store={store} today={today} />
+        ) : section === 'goals' ? (
+          <Goals store={store} today={today} />
         ) : section !== 'home' ? (
           <section className="card soon">
             <current.Icon size={34} />
