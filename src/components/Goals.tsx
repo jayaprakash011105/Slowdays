@@ -1,5 +1,5 @@
 import { CalendarClock, Check, ChevronDown, Compass, GripVertical, HouseIcon, Link2, Minus, MoreHorizontal, Hash, ListChecks, Palette, PartyPopper, Library, PenLine, Plane, Plus, Users, X } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState, ComponentType } from 'react'
 import { amount, BOOKS, categoryOf, CATEGORIES, counted, crossed, move, progressOf } from '../lib/goals'
 import { Goal, live, Vision } from '../lib/state'
 import { Store } from '../lib/store'
@@ -126,10 +126,10 @@ function GoalCard({ store, goal, today, place, onEdit }: { store: Store; goal: G
   )
 }
 
-type Choice = { value: string; label: string; color: string; Icon: typeof Check }
+type Choice = { value: string; label: string; color: string; Icon: ComponentType<{ size?: number }> }
 
 /** A compact dropdown. Its list floats above the form, so opening it moves nothing. */
-function Picker({ label, value, choices, onPick }: { label: string; value: string; choices: Choice[]; onPick: (value: string) => void }) {
+export function Picker({ label, value, choices, onPick }: { label: string; value: string; choices: Choice[]; onPick: (value: string) => void }) {
   const id = useId()
   const button = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLDivElement>(null)

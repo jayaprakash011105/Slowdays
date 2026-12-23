@@ -1,3 +1,4 @@
+import { SPENDING } from './money'
 import { addDays, dayKey } from './dates'
 import { GLASS_L, Habit, Logs, WATER_GOAL_L, WATER_MAX_L } from './habits'
 
@@ -11,13 +12,20 @@ export interface Event extends Item { title: string; day: string; time: string; 
 export interface Book extends Item { title: string; author: string; page: number; pages: number; color: string; note?: string; want?: boolean; rating?: number; finishedOn?: string }
 export interface Goal extends Item { title: string; current: number; target: number; unit: string; category?: string; deadline?: string; why?: string; kind?: 'count' | 'steps'; habitId?: string; since?: string; steps?: { id: string; title: string; done: boolean; date?: string }[] }
 export interface Vision extends Item { title: string; note: string; color: string }
-export interface Money extends Item { title: string; amount: number; day: string }
+export interface Money extends Item { title: string; amount: number; day: string; category?: string; income?: boolean; billId?: string }
+/** Something paid every month, on the same day of it. */
+export interface Bill extends Item { title: string; amount: number; dueDay: number }
 
 export interface State {
   version: 1
   name: string
   theme: string
   readingGoal: number
+  budget: number
+  /** Monthly limit for a spending category; none means no limit. */
+  limits: Record<string, number>
+  /** Spending categories. All of them, the starting ones too, can be changed or deleted. */
+  spending: { id: string; label: string; icon: string; color: string }[]
   countdown: { title: string; date: string }
   habits: Habit[]
   logs: Logs
@@ -28,13 +36,14 @@ export interface State {
   goals: Goal[]
   visions: Vision[]
   money: Money[]
+  bills: Bill[]
   sleep: Record<string, number>
   mood: Record<string, { face?: number; energy?: number }>
   review: Record<string, { well: string; wait: string; next: string }>
   journal: Record<string, { good: string[]; mind: string; tags?: string[]; updatedAt: number }>
 }
 
-export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'money'
+export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'money' | 'bills'
 
 const starter = (id: string, name: string, icon: string, color: string, kind: Habit['kind'] = 'check', target = 1, unit = ''): Habit =>
   ({ id, name, icon, color, kind, target, unit, createdAt: dayKey(), updatedAt: 0 })
@@ -88,11 +97,12 @@ function samples() {
       { ...base('v2'), title: 'A week by the sea', note: 'Start saving', color: '#8c80b5' },
     ],
     money: [] as Money[],
+    bills: [] as Bill[],
   }
 }
 
 export function fresh(): State {
-  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, countdown: { title: 'New Year', date: '2027-01-01' }, habits: starterHabits(), logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, ...samples() }
+  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, budget: 30000, limits: {}, spending: SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color })), countdown: { title: 'New Year', date: '2027-01-01' }, habits: starterHabits(), logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, ...samples() }
 }
 
 /** Stage 1 starter names. Ones the user never edited take the current defaults. */
