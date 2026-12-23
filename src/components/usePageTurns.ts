@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { ease, pageCurl } from '../lib/pageCurl'
 
-const TIME = 1100
-const GAP = 140
+const TIME = 1600
+const GAP = 210
+/** A slow frame moves the sheets on by no more than this, so they never leap. */
+const STEP = 34
 
-type Sheet = { back: boolean; wait: number; start?: number }
+/** `at` is how long the sheet has been turning; negative while it waits its turn. */
+type Sheet = { back: boolean; at: number }
 
 function paint(g: CanvasRenderingContext2D, progress: number, back: boolean, hinge: number, width: number, height: number) {
   const e = ease(progress)
@@ -16,7 +19,7 @@ function paint(g: CanvasRenderingContext2D, progress: number, back: boolean, hin
     return { x: hinge + p.x * near, top: 4 - grow, bottom: height - 4 + grow, angle: p.angle }
   })
   const lift = Math.sin(Math.PI * e)
-  g.globalAlpha = Math.min(1, progress / 0.07, (1 - progress) / 0.1)
+  g.globalAlpha = Math.min(1, progress / 0.12, (1 - progress) / 0.16)
 
   // The shadow the raised page casts on the one below.
   const edge = at[at.length - 1].x
@@ -72,6 +75,7 @@ export function usePageTurns() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const sheets = useRef<Sheet[]>([])
   const frame = useRef(0)
+  const last = useRef(0)
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
   const draw = (now: number) => {
@@ -90,21 +94,21 @@ export function usePageTurns() {
     // On a phone the two pages are stacked, so the hinge is the left edge.
     const narrow = matchMedia('(max-width: 700px)').matches
     const hinge = narrow ? 0 : w / 2
-    sheets.current = sheets.current.filter((s) => {
-      s.start ??= now + s.wait
-      return now - s.start < TIME
-    })
+    const step = last.current ? Math.min(STEP, now - last.current) : 0
+    last.current = now
+    sheets.current = sheets.current.filter((s) => (s.at += step) < TIME)
     // Newest first, so the sheet that left first stays on top.
     for (const s of [...sheets.current].reverse()) {
-      const progress = (now - s.start!) / TIME
+      const progress = s.at / TIME
       if (progress > 0) paint(g, progress, s.back, hinge, w - hinge - 6, h)
     }
     frame.current = sheets.current.length ? requestAnimationFrame(draw) : 0
+    if (!frame.current) last.current = 0
   }
 
   const turn = (back: boolean, count: number) => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    for (let i = 0; i < count; i++) sheets.current.push({ back, wait: i * GAP })
+    for (let i = 0; i < count; i++) sheets.current.push({ back, at: -i * GAP })
     if (!frame.current) frame.current = requestAnimationFrame(draw)
   }
 

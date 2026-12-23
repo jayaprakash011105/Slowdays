@@ -4,6 +4,7 @@ import Calendar, { View } from './components/calendar/Calendar'
 import { MoodCard, Schedule, TopThree } from './components/cards/Day'
 import { Balance, Breathe, Consistency, Countdown, GoalsCard, Orchard, VisionCard } from './components/cards/Growth'
 import { Library } from './components/cards/Books'
+import LibraryPage from './components/Library'
 import { SleepCard } from './components/cards/Life'
 import { WaterCard } from './components/cards/Water'
 import Toasts, { toast } from './components/Toasts'
@@ -173,6 +174,8 @@ export default function App() {
           <Journal store={store} today={today} />
         ) : section === 'goals' ? (
           <Goals store={store} today={today} />
+        ) : section === 'library' ? (
+          <LibraryPage store={store} today={today} perDay={habit('read')?.target ?? 20} pagesOn={(day) => valueOn(state.logs, habit('read')?.id ?? '', day)} onRead={(pages) => addTo('read', pages)} />
         ) : section !== 'home' ? (
           <section className="card soon">
             <current.Icon size={34} />

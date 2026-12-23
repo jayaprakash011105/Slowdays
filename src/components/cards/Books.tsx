@@ -3,14 +3,25 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { addDays, dayKey } from '../../lib/dates'
 import { Book, live } from '../../lib/state'
 import { Store } from '../../lib/store'
+import { BookOpening } from '../BookOpening'
 import Modal, { FormModal } from '../Modal'
+import { finishedIn, statusOf, withPage } from '../../lib/books'
 import { spineAt } from '../../lib/shelf'
 import { toast } from '../Toasts'
 import { usePageTurns } from '../usePageTurns'
 
-const COLORS = ['#2f6591', '#d9a83c', '#6d2740', '#22262f', '#b9813a', '#a84a45', '#2f5540', '#85a894', '#e8dfcb', '#8a7ab5']
+export const COLORS = ['#2f6591', '#d9a83c', '#6d2740', '#22262f', '#b9813a', '#a84a45', '#2f5540', '#85a894', '#e8dfcb', '#8a7ab5']
 
-function OpenBook({ book, perDay, onChange, onRemove, onClose }: { book: Book; perDay: number; onChange: (b: Book) => void; onRemove: () => void; onClose: () => void }) {
+type OpenBookProps = { book: Book; perDay: number; onChange: (b: Book) => void; onRemove: () => void; onClose: () => void }
+
+/** Plays the opening first when we know where the book was tapped, then shows the pages. */
+export function OpenBook({ from, art = 0, ...props }: OpenBookProps & { from?: DOMRect; art?: number }) {
+  const [ready, setReady] = useState(() => !from || matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (ready || !from) return <Spread {...props} />
+  return <BookOpening book={props.book} from={from} ink={ink(props.book.color)} art={<Art i={art} />} onDone={() => setReady(true)} />
+}
+
+function Spread({ book, perDay, onChange, onRemove, onClose }: OpenBookProps) {
   const left = book.pages - book.page
   const finish = new Date(`${addDays(dayKey(), Math.ceil(left / perDay))}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
   // Pages flip over as the number moves: forward right to left, backward the other way.
@@ -24,7 +35,7 @@ function OpenBook({ book, perDay, onChange, onRemove, onClose }: { book: Book; p
       turnedAt.current = Date.now()
       turn(next < book.page, Math.abs(next - book.page) >= 10 ? 3 : 1)
     }
-    onChange({ ...book, page: next })
+    onChange(withPage(book, next, dayKey()))
   }
   return (
     <Modal title={book.title} className="openbook" onClose={onClose}>
@@ -51,7 +62,7 @@ function OpenBook({ book, perDay, onChange, onRemove, onClose }: { book: Book; p
 }
 
 /** Cover art is drawn: leaves, moon over hills, striped sun, arches or waves. */
-const Art = ({ i }: { i: number }) => (
+export const Art = ({ i }: { i: number }) => (
   <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     {i % 5 === 0 && (
       <g>
@@ -66,10 +77,10 @@ const Art = ({ i }: { i: number }) => (
   </svg>
 )
 
-const ink = (color: string) => (color === '#e8dfcb' ? '#33291f' : '#fff')
+export const ink = (color: string) => (color === '#e8dfcb' ? '#33291f' : '#fff')
 
 /** A spine that turns out to show its cover when pointed at. */
-const Spine = ({ book, art, onClick }: { book: Book; art: number; onClick: () => void }) => (
+const Spine = ({ book, art, onClick }: { book: Book; art: number; onClick: (e: React.MouseEvent<HTMLElement>) => void }) => (
   <button className="spine" style={{ '--book': book.color, color: ink(book.color), height: `${128 + ((book.title.length * 7) % 22)}px` } as React.CSSProperties} onClick={onClick} aria-label={book.title}>
     <span className="back"><span>{book.title}</span></span>
     <span className="face"><b>{book.title}</b><small>{book.author}</small><Art i={art} /></span>
@@ -92,13 +103,16 @@ const turnBack = (e: React.PointerEvent<HTMLDivElement>) => e.currentTarget.quer
 
 export function Library({ store, perDay, onRead, onOpen }: { store: Store; perDay: number; onRead: (pages: number) => void; onOpen: () => void }) {
   const [openId, setOpenId] = useState<string | null>(null)
+  const from = useRef<DOMRect>(undefined)
+  const openBook = (id: string) => (e: React.MouseEvent<HTMLElement>) => { from.current = e.currentTarget.getBoundingClientRect(); setOpenId(id) }
   const [adding, setAdding] = useState(false)
   const books = live(store.state.books)
-  const reading = books.filter((b) => b.page < b.pages)
-  const finished = books.filter((b) => b.page >= b.pages)
+  const reading = books.filter((b) => statusOf(b) === 'reading')
+  const finished = finishedIn(books, dayKey().slice(0, 4))
+  const resting = books.filter((b) => statusOf(b) !== 'reading')
   // The book touched last faces out; the rest share the two shelves.
   const active = [...reading].sort((a, b) => b.updatedAt - a.updatedAt)[0]
-  const spines = [...reading.filter((b) => b !== active), ...finished]
+  const spines = [...reading.filter((b) => b !== active), ...resting]
   const shelf = useRef<HTMLDivElement>(null)
   const [onTop, setOnTop] = useState(8)
   useLayoutEffect(() => {
@@ -123,13 +137,13 @@ export function Library({ store, perDay, onRead, onOpen }: { store: Store; perDa
       </header>
       <div className="shelf" ref={shelf} onPointerMove={turnOut} onPointerLeave={turnBack}>
         {active ? (
-          <button className="cover" style={{ background: active.color, color: ink(active.color) }} onClick={() => setOpenId(active.id)} aria-label={`Open ${active.title}, page ${active.page} of ${active.pages}`} title={`Page ${active.page} of ${active.pages}`}>
+          <button className="cover" style={{ background: active.color, color: ink(active.color) }} onClick={openBook(active.id)} aria-label={`Open ${active.title}, page ${active.page} of ${active.pages}`} title={`Page ${active.page} of ${active.pages}`}>
             <i className="ribbon" style={{ height: `${24 + (active.page / active.pages) * 76}px` }} /><b>{active.title}</b><small>{active.author}</small><Art i={books.indexOf(active)} />
           </button>
         ) : (
           <button className="empty" onClick={() => setAdding(true)}>Add the book you're reading</button>
         )}
-        {spines.slice(0, onTop).map((b) => <Spine key={b.id} book={b} art={books.indexOf(b) + 2} onClick={() => setOpenId(b.id)} />)}
+        {spines.slice(0, onTop).map((b) => <Spine key={b.id} book={b} art={books.indexOf(b) + 2} onClick={openBook(b.id)} />)}
         <svg className="globe" viewBox="0 0 70 90" aria-hidden="true">
           <path d="M18 14a30 30 0 0 0 32 50" fill="none" stroke="#d9ab5c" strokeWidth="4" strokeLinecap="round" />
           <circle cx="40" cy="38" r="23" fill="#5f9fc9" />
@@ -142,7 +156,7 @@ export function Library({ store, perDay, onRead, onOpen }: { store: Store; perDa
         </svg>
       </div>
       <div className="shelf" onPointerMove={turnOut} onPointerLeave={turnBack}>
-        {spines.slice(onTop).map((b) => <Spine key={b.id} book={b} art={books.indexOf(b) + 2} onClick={() => setOpenId(b.id)} />)}
+        {spines.slice(onTop).map((b) => <Spine key={b.id} book={b} art={books.indexOf(b) + 2} onClick={openBook(b.id)} />)}
         <div className="count">
           <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#e6dccb" strokeWidth="4" /><circle className="arc" cx="30" cy="30" r="24" fill="none" stroke="#b8434a" strokeWidth="4" pathLength="100" strokeDasharray={`${Math.min(100, (finished.length / goal) * 100)} 100`} transform="rotate(-90 30 30)" /></svg>
           <b>{finished.length}</b><small>of {goal} in {new Date().getFullYear()}</small>
@@ -152,6 +166,9 @@ export function Library({ store, perDay, onRead, onOpen }: { store: Store; perDa
       </div>
       {open && (
         <OpenBook
+          key={open.id}
+          from={from.current}
+          art={books.indexOf(open) + (open === active ? 0 : 2)}
           book={open}
           perDay={perDay}
           onClose={() => setOpenId(null)}
