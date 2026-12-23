@@ -11,7 +11,16 @@ export type Repeat = 'daily' | 'weekdays' | 'weekly'
 export interface Event extends Item { title: string; day: string; time: string; end?: string; color?: string; repeat?: Repeat; doneDays?: string[] }
 export interface Book extends Item { title: string; author: string; page: number; pages: number; color: string; note?: string; want?: boolean; rating?: number; finishedOn?: string }
 export interface Goal extends Item { title: string; current: number; target: number; unit: string; category?: string; deadline?: string; why?: string; kind?: 'count' | 'steps'; habitId?: string; since?: string; steps?: { id: string; title: string; done: boolean; date?: string }[] }
-export interface Vision extends Item { title: string; note: string; color: string }
+export interface Vision extends Item {
+  title: string; note: string; color: string
+  area?: string; by?: string; photo?: string; scene?: number
+  /** The day it came true. */
+  done?: string
+  /** A written sticky note rather than a wish; its words are the title. */
+  kind?: 'note'
+  /** Where it was dragged to on the canvas: x as a share of the free width, y in pixels. */
+  x?: number; y?: number
+}
 export interface Money extends Item { title: string; amount: number; day: string; category?: string; income?: boolean; billId?: string }
 /** Something paid every month, on the same day of it. */
 export interface Bill extends Item { title: string; amount: number; dueDay: number }
@@ -24,6 +33,10 @@ export interface State {
   budget: number
   /** Monthly limit for a spending category; none means no limit. */
   limits: Record<string, number>
+  /** One word to steer the year by. */
+  word: string
+  /** Strings on the vision board, each joining two wishes by id. */
+  links: [string, string][]
   /** Spending categories. All of them, the starting ones too, can be changed or deleted. */
   spending: { id: string; label: string; icon: string; color: string }[]
   countdown: { title: string; date: string }
@@ -102,7 +115,7 @@ function samples() {
 }
 
 export function fresh(): State {
-  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, budget: 30000, limits: {}, spending: SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color })), countdown: { title: 'New Year', date: '2027-01-01' }, habits: starterHabits(), logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, ...samples() }
+  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, budget: 30000, limits: {}, word: '', links: [], spending: SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color })), countdown: { title: 'New Year', date: '2027-01-01' }, habits: starterHabits(), logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, ...samples() }
 }
 
 /** Stage 1 starter names. Ones the user never edited take the current defaults. */

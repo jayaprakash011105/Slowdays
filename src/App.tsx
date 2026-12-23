@@ -2,6 +2,7 @@ import { Flame, Moon, Plus, Sprout, Sun, Sunrise, Sunset, Zap } from 'lucide-rea
 import { useEffect, useRef, useState } from 'react'
 import Calendar, { View } from './components/calendar/Calendar'
 import { MoodCard, Schedule, TopThree } from './components/cards/Day'
+import VisionBoard from './components/Vision'
 import { Balance, Breathe, Consistency, Countdown, GoalsCard, Orchard, VisionCard } from './components/cards/Growth'
 import { Library } from './components/cards/Books'
 import LibraryPage from './components/Library'
@@ -177,6 +178,8 @@ export default function App() {
           <Goals store={store} today={today} />
         ) : section === 'library' ? (
           <LibraryPage store={store} today={today} perDay={habit('read')?.target ?? 20} pagesOn={(day) => valueOn(state.logs, habit('read')?.id ?? '', day)} onRead={(pages) => addTo('read', pages)} />
+        ) : section === 'vision' ? (
+          <VisionBoard store={store} today={today} />
         ) : section === 'money' ? (
           <MoneyPage store={store} today={today} />
         ) : section !== 'home' ? (

@@ -4,11 +4,12 @@ import { amount, BOOKS, categoryOf, CATEGORIES, counted, crossed, move, progress
 import { Goal, live, Vision } from '../lib/state'
 import { Store } from '../lib/store'
 import { HABIT_ICONS } from './icons'
+import Picture from './Picture'
 import Modal, { FormModal } from './Modal'
 import { DatePick, shortDate } from './DateCard'
 import { toast } from './Toasts'
 
-const AREA_ICONS = { ...HABIT_ICONS, family: Users, home: HouseIcon, travel: Plane, creative: Palette, spirit: Compass, fun: PartyPopper }
+export const AREA_ICONS = { ...HABIT_ICONS, family: Users, home: HouseIcon, travel: Plane, creative: Palette, spirit: Compass, fun: PartyPopper }
 
 
 
@@ -222,14 +223,14 @@ function GoalForm({ store, goal, today, onClose }: { store: Store; goal: Partial
 /** Wishes and finished goals pinned up together. */
 function Board({ store }: { store: Store }) {
   const [adding, setAdding] = useState(false)
-  const visions = live(store.state.visions) as Vision[]
+  const visions = (live(store.state.visions) as Vision[]).filter((v) => !v.kind)
   const reached = live(store.state.goals).filter((g) => progressOf(g, store.state).share >= 1)
   return (
     <div className="year-board">
       {visions.map((v, i) => (
         <figure key={v.id} style={{ '--c': v.color, '--tilt': `${((i * 7) % 7) - 3}deg` } as React.CSSProperties}>
-          <div />
-          <figcaption><b>{v.title}</b><small>{v.note}</small></figcaption>
+          <div><Picture vision={v} /></div>
+          <figcaption><b>{v.title}</b><small>{v.done ? 'Came true' : v.note}</small></figcaption>
           <button onClick={() => store.remove('visions', v.id)} aria-label={`Unpin ${v.title}`}><X size={14} /></button>
         </figure>
       ))}

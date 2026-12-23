@@ -286,7 +286,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 .vision figure:nth-child(2) { rotate: 2deg; translate: 0 8px; margin-inline: -4px; }
 .vision figure:nth-child(3) { rotate: 6deg; }
 .vision figure:hover { rotate: 0deg; scale: 1.1; z-index: 1; }
-.vision figure svg { display: block; width: 100%; aspect-ratio: 1; }
+.vision figure svg, .vision figure img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .vision figcaption { font: .8rem var(--serif); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 3px; }
 .vision figure button { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #33291f; opacity: 0; display: grid; place-items: center; }
 .vision figure:hover button, .vision figure button:focus-visible { opacity: 1; }
@@ -1115,3 +1115,92 @@ dialog.rk::backdrop { background: #101729b3; animation: op-dim .5s ease both; }
 .mon-limits small { margin-right: auto; font-size: .72rem; color: var(--soft); }
 .mon-limits article.over small { color: #b8432f; font-weight: 700; }
 .picker-now i b, .picker-list button b { font-weight: 400; }
+
+/* vision board */
+.year-board figure > div { overflow: hidden; }
+.year-board figure > div > :is(img, svg) { width: 100%; height: 100%; object-fit: cover; }
+.vb-page { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+.vb-page > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.vb-page > header > div:first-child { margin-right: auto; }
+.vb-page > header small { font-size: .84rem; font-weight: 600; color: var(--soft); }
+.vb-page > header p { margin: 4px 0 0; color: var(--soft); }
+.vb-page h1 { font-size: clamp(2.6rem, 4.6vw, 3.9rem); line-height: 1.05; }
+.vb-play { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 99px; background: var(--card); font-weight: 600; font-size: .84rem; }
+.vb-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; animation: rise-in .5s both; }
+.vb-word span { font-size: .84rem; font-weight: 600; color: var(--soft); }
+.vb-word input { flex: 1; min-width: 160px; border: 0; background: transparent; color: var(--ink); font: clamp(2rem, 4vw, 3rem) var(--serif); }
+.vb-word input:focus { outline: 0; }
+.vb-word i { width: 100%; height: 7px; border-radius: 99px; background: var(--empty); overflow: hidden; }
+.vb-word i b { display: block; height: 100%; border-radius: 99px; background: #5f9a6a; transition: width .9s cubic-bezier(.3, 1, .4, 1); }
+.vb-card { position: relative; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, .9, .3, 1); }
+.flipped .vb-card { transform: rotateY(180deg); }
+.vb-front, .vb-back { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 12px; border-radius: 8px; background: #fffdf8; color: #33291f; box-shadow: 0 12px 26px #0003; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.vb-front { text-align: left; gap: 2px; }
+.vb-photo { position: relative; flex: 1; min-height: 0; border-radius: 4px; overflow: hidden; }
+.vb-photo :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .6s; }
+.vb-front b { padding-top: 8px; font: 1.35rem/1.15 var(--serif); overflow-wrap: anywhere; }
+.vb-front small { font-size: .74rem; color: #8a7d70; }
+.vb-photo em { position: absolute; top: 50%; left: 50%; translate: -50% -50%; rotate: -12deg; padding: 5px 14px; border: 3px double #3f8455; border-radius: 10px; background: #fffdf8d9; color: #3f8455; font-style: normal; font-weight: 800; font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+@keyframes vb-stamp { from { opacity: 0; scale: 2.8; } }
+.vb-back { transform: rotateY(180deg); align-items: center; justify-content: center; gap: 10px; text-align: center; border-top: 6px solid var(--c); }
+.vb-back b { font: 1.4rem/1.15 var(--serif); overflow-wrap: anywhere; }
+.vb-back p { margin: 0; max-height: 80px; overflow-y: auto; font-size: .84rem; color: #6d6156; overflow-wrap: anywhere; }
+.vb-back button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: .78rem; font-weight: 600; color: #33291f; }
+.vb-back .vb-true { padding: 8px 16px; border-radius: 99px; background: #5f9a6a; color: #fff; }
+.vb-back > div { display: flex; gap: 16px; }
+.vb-back .sure { padding: 2px 10px; border-radius: 99px; background: #b8432f; color: #fff; }
+.vb-back .vb-close { position: absolute; top: 8px; right: 8px; }
+.vb-pick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.vb-pick > :is(button, label) { position: relative; aspect-ratio: 1; padding: 0; display: grid; place-items: center; border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: var(--empty); cursor: pointer; }
+.vb-pick > [aria-pressed='true'], .vb-pick > label.on { border-color: var(--accent); }
+.vb-pick :is(svg, img) { width: 100%; height: 100%; object-fit: cover; }
+.vb-pick label > svg { width: 18px; height: 18px; }
+.vb-pick input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+dialog.vb-dream { width: min(560px, 94vw); background: #171d33; color: #fff; }
+dialog.vb-dream::backdrop { background: #0c1022e6; }
+dialog.vb-dream h2 { font-size: 1rem; opacity: .6; }
+.vb-dream figure { margin: 0; text-align: center; animation: vb-appear 1s ease both; }
+.vb-dream figure > div { height: min(46vh, 380px); border-radius: 14px; overflow: hidden; }
+.vb-dream figure > div > :is(img, svg) { width: 100%; height: 100%; object-fit: cover; animation: vb-drift 6s ease-out both; }
+.vb-dream figcaption { display: flex; flex-direction: column; gap: 4px; padding-top: 14px; min-height: 100px; }
+.vb-dream figcaption b { font: 2rem/1.1 var(--serif); }
+.vb-dream figcaption span, .vb-dream figcaption small { opacity: .7; }
+.vb-dream .vb-nav { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.vb-dream .vb-nav button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #ffffff1f; color: #fff; }
+@keyframes vb-appear { from { opacity: 0; } }
+@keyframes vb-drift { from { scale: 1; } to { scale: 1.12; } }
+@media (prefers-reduced-motion: reduce) { .vb-canvas article, .vb-card, .vb-dream figure, .vb-dream figure > div > * { animation: none !important; transition: none; } }
+.vb-hint { margin-bottom: -8px; font-size: .76rem; color: var(--soft); }
+.vb-canvas { position: relative; overflow: hidden; border-radius: 22px; background: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1.2px, transparent 1.4px) 0 0 / 18px 18px, color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.vb-canvas article { position: absolute; z-index: 1; perspective: 1000px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; animation: vb-drop .6s cubic-bezier(.3, 1.4, .5, 1) backwards; transition: scale .2s; }
+.vb-canvas article:hover { scale: 1.03; }
+.vb-canvas article.flipped { z-index: 6; cursor: default; }
+.vb-canvas article.dragging { z-index: 4; cursor: grabbing; scale: 1.06; animation: none; }
+.vb-canvas img { -webkit-user-drag: none; }
+@keyframes vb-drop { from { opacity: 0; translate: 0 -36px; } }
+.vb-canvas .vb-front, .vb-canvas .vb-back { padding: 10px 10px 6px; border-radius: 3px; box-shadow: 0 8px 20px #0000002e; }
+.vb-canvas .vb-front { align-items: center; text-align: center; gap: 0; }
+.vb-canvas .vb-photo { width: 100%; border-radius: 1px; }
+.vb-canvas .vb-front b, .vb-canvas .vb-front small, .vb-scrawl { font-family: 'Segoe Print', 'Bradley Hand', Noteworthy, cursive; }
+.vb-canvas .vb-front b { max-width: 100%; padding-top: 4px; font-size: .9rem; font-weight: 400; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vb-canvas .vb-front small { font-size: .7rem; }
+.vb-scrawl { position: absolute; top: 100%; left: 0; right: 0; margin: 8px 0 0; text-align: center; font-size: .78rem; line-height: 1.4; color: var(--ink); rotate: -2deg; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.vb-string { position: absolute; z-index: 5; inset: 0; pointer-events: none; filter: drop-shadow(2px 4px 2px #0003); }
+.vb-string line { stroke: #5f45a0; stroke-width: 3.5; stroke-linecap: round; }
+
+.vb-canvas article.fresh .vb-photo em { animation: vb-stamp .45s .25s cubic-bezier(.5, 0, .5, 1.6) backwards; }
+.vb-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vb-filters .tabs { margin: 0; }
+.vb-string .loose { stroke-dasharray: 7 7; }
+.vb-knot { position: absolute; z-index: 5; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; touch-action: none; cursor: crosshair; }
+.vb-knot::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff9 0 3px, #6a4fb0 4px); box-shadow: 3px 4px 3px #0003; transition: scale .2s; }
+.vb-knot:hover::after, .vb-knot[aria-pressed='true']::after, .vb-canvas.tying .vb-knot::after { scale: 1.25; }
+.vb-knot[aria-pressed='true']::after { outline: 3px solid #6a4fb055; }
+.vb-write { width: 100%; padding: 14px 16px; border: 0; border-radius: 2px 2px 24px 2px; box-shadow: 0 6px 14px #0002; color: #33291f; font: 1.1rem/1.5 'Segoe Print', 'Bradley Hand', Noteworthy, cursive; resize: none; }
+.vb-papers { display: flex; gap: 8px; }
+.vb-papers button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; }
+.vb-papers button[aria-pressed='true'] { border-color: var(--ink); }
+.vb-canvas .vb-sticky .vb-front, .vb-canvas .vb-sticky .vb-back { background: var(--c); color: #33291f; border: 0; border-radius: 2px 2px 26px 2px; }
+.vb-canvas .vb-sticky .vb-front { justify-content: center; padding: 22px 16px; overflow: hidden; }
+.vb-sticky .vb-front span { font: 1rem/1.5 'Segoe Print', 'Bradley Hand', Noteworthy, cursive; overflow-wrap: anywhere; white-space: pre-wrap; }
+

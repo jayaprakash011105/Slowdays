@@ -5,6 +5,7 @@ import { addDays } from '../../lib/dates'
 import { Habit, isDone, Logs } from '../../lib/habits'
 import { live } from '../../lib/state'
 import { Store } from '../../lib/store'
+import Picture from '../Picture'
 import { FormModal } from '../Modal'
 import { toast } from '../Toasts'
 import Tree from '../Tree'
@@ -153,23 +154,17 @@ export function GoalsCard({ store, onOpen }: { store: Store; onOpen: () => void 
   )
 }
 
-const SCENES = [
-  <><rect width="80" height="80" fill="#f7b28c" /><circle cx="40" cy="46" r="13" fill="#ffe3a8" /><path d="M0 52h80v28H0Z" fill="#7b6aa8" /><path d="M20 60h40M28 68h24" stroke="#ffd9b0" strokeWidth="2" /></>,
-  <><rect width="80" height="80" fill="#cfe2f0" /><circle cx="62" cy="18" r="7" fill="#fff" /><path d="M0 62 26 26l18 26 12-16 24 30v14H0Z" fill="#7f97b5" /><path d="M26 26l8 12-8-3-7 5Z" fill="#fff" /><path d="M0 66q40-10 80 0v14H0Z" fill="#6f9a7a" /></>,
-  <><rect width="80" height="80" fill="#a9d4e8" />{[[4, 34, '#e9a26c'], [22, 24, '#f0d08a'], [42, 38, '#d9756a'], [60, 28, '#e9b98c']].map(([x, y, c]) => <g key={x}><rect x={x} y={y as number} width="17" height="50" fill={c as string} /><path d={`M${x} ${y}l8.5-9 8.5 9Z`} fill="#a8513f" /><path d={`M${(x as number) + 4} ${(y as number) + 8}h3v5h-3ZM${(x as number) + 10} ${(y as number) + 8}h3v5h-3Z`} fill="#5d4a55" /></g>)}<path d="M0 68h80v12H0Z" fill="#8f7a68" /></>,
-]
-
 export function VisionCard({ store }: { store: Store }) {
   const [adding, setAdding] = useState(false)
-  const visions = live(store.state.visions)
+  const visions = live(store.state.visions).filter((v) => !v.kind)
   return (
     <section className="card vision">
       <header><h2>Vision board</h2><button className="round" onClick={() => setAdding(true)} aria-label="Pin to vision board"><Plus size={17} /></button></header>
       <div>
-        {visions.slice(-3).map((v, i) => (
+        {visions.slice(-3).map((v) => (
           <figure key={v.id} title={v.note}>
             <button onClick={() => store.remove('visions', v.id)} aria-label={`Remove ${v.title}`}><X size={12} /></button>
-            <svg viewBox="0 0 80 80" aria-hidden="true">{SCENES[i % SCENES.length]}</svg>
+            <Picture vision={v} />
             <figcaption>{v.title}</figcaption>
           </figure>
         ))}

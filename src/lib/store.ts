@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from '../components/Toasts'
 import { dayKey } from './dates'
 import { Habit, isWater, valueOn, WATER_MAX_L } from './habits'
 import { Collection, fresh, migrate, State } from './state'
@@ -36,7 +37,13 @@ const stopped = (s: State): State => {
 export function useStore() {
   const [state, setState] = useState(load)
 
-  useEffect(() => localStorage.setItem(KEY, JSON.stringify(state)), [state])
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state))
+    } catch {
+      toast('Storage is full', 'Remove a photo from your vision board')
+    }
+  }, [state])
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
