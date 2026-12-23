@@ -12,11 +12,13 @@ import Flower from './components/Flower'
 import HabitEditor from './components/HabitEditor'
 import HabitTile from './components/HabitTile'
 import Modal from './components/Modal'
+import Journal from './components/Journal'
 import Scene, { Phase, phaseFor } from './components/Scene'
 import Sidebar, { SECTIONS } from './components/Sidebar'
 import { dayKey, weekStart } from './lib/dates'
 import { FULL_TREE } from './lib/tree'
 import { Habit, isDone, streakFor, totalXp, valueOn, xpFor, XP_PER_LEVEL, XP_PER_TASK, isWater, litres } from './lib/habits'
+import { checkedIn, entryDays, XP_PER_CHECKIN } from './lib/journal'
 import { parseQuick } from './lib/parse'
 import { Item, lastDays, live } from './lib/state'
 import { Store, useStore } from './lib/store'
@@ -118,12 +120,13 @@ export default function App() {
 
   const done = habits.filter((h) => isDone(h, state.logs, today))
   const tasksDone = live(state.tasks).filter((t) => t.done)
-  const xpToday = done.reduce((sum, h) => sum + xpFor(h), 0) + tasksDone.filter((t) => t.day === today).length * XP_PER_TASK
-  const xp = totalXp(state.habits, state.logs) + tasksDone.length * XP_PER_TASK
+  const xpToday = done.reduce((sum, h) => sum + xpFor(h), 0) + tasksDone.filter((t) => t.day === today).length * XP_PER_TASK + (checkedIn(state, today) ? XP_PER_CHECKIN : 0)
+  const xp = totalXp(state.habits, state.logs) + tasksDone.length * XP_PER_TASK + entryDays(state).length * XP_PER_CHECKIN
   // The tree is new every Monday and grows on this week's work only.
   const monday = weekStart(today)
   const thisWeek = Object.fromEntries(Object.entries(state.logs).filter(([day]) => day >= monday && day <= today))
   const weekXp = totalXp(state.habits, thisWeek) + tasksDone.filter((t) => t.day >= monday && t.day <= today).length * XP_PER_TASK
+    + entryDays(state).filter((d) => d >= monday && d <= today).length * XP_PER_CHECKIN
   const level = Math.floor(xp / XP_PER_LEVEL) + 1
   const streaks = new Map(habits.map((h) => [h.id, streakFor(h, state.logs, today)]))
   const best = Math.max(0, ...[...streaks.values()].map((s) => s.streak))
@@ -142,6 +145,12 @@ export default function App() {
     if (weekXp >= FULL_TREE && lastWeekXp.current < FULL_TREE) toast('Full bloom', 'Your tree is fully grown this week')
     lastWeekXp.current = weekXp
   }, [weekXp])
+  const checked = checkedIn(state, today)
+  const wasChecked = useRef(checked)
+  useEffect(() => {
+    if (checked && !wasChecked.current) toast(`+${XP_PER_CHECKIN} XP for checking in`, 'Thanks for checking in with yourself')
+    wasChecked.current = checked
+  }, [checked])
   const current = SECTIONS.find((s) => s.id === section)!
   const water = habits.find(isWater)
   const hasSamples = [state.tasks, state.events, state.books, state.goals, state.visions].some((l) => live<Item>(l).some((x) => x.sample))
@@ -158,6 +167,8 @@ export default function App() {
       <main>
         {section === 'calendar' ? (
           <Calendar store={store} today={today} now={now} initial={calendarView} />
+        ) : section === 'journal' ? (
+          <Journal store={store} today={today} />
         ) : section !== 'home' ? (
           <section className="card soon">
             <current.Icon size={34} />

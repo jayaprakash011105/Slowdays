@@ -5,11 +5,17 @@ import { live } from '../../lib/state'
 import { Store } from '../../lib/store'
 import { FormModal } from '../Modal'
 
-const FACES = [
+export const FACES = [
   ['M12 28q8-7 16 0', 'Rough'], ['M13 27q7-4 14 0', 'Low'], ['M13 26h14', 'Okay'], ['M12 24q8 7 16 0', 'Good'], ['M10 22q10 16 20 0Z', 'Great'],
 ]
 
-const Face = ({ mouth }: { mouth: string }) => (
+export const FaceGradient = () => (
+  <svg width="0" height="0" aria-hidden="true">
+    <radialGradient id="face-yellow" cx=".4" cy=".3" r=".8"><stop offset="0" stopColor="#ffe97a" /><stop offset="1" stopColor="#f5a623" /></radialGradient>
+  </svg>
+)
+
+export const Face = ({ mouth }: { mouth: string }) => (
   <svg viewBox="0 0 40 40" aria-hidden="true">
     <circle cx="20" cy="20" r="18" fill="url(#face-yellow)" />
     <ellipse cx="14" cy="16" rx="2.4" ry="3.2" fill="#5b3a12" />
@@ -25,9 +31,7 @@ export function MoodCard({ store, today }: { store: Store; today: string }) {
     <section className="card mood">
       <h2>How do you feel?</h2>
       <div className="faces">
-        <svg width="0" height="0" aria-hidden="true">
-          <radialGradient id="face-yellow" cx=".4" cy=".3" r=".8"><stop offset="0" stopColor="#ffe97a" /><stop offset="1" stopColor="#f5a623" /></radialGradient>
-        </svg>
+        <FaceGradient />
         {FACES.map(([face, label], i) => (
           <button key={label} aria-pressed={mood.face === i} onClick={() => set({ face: i })}><Face mouth={face} />{label}</button>
         ))}

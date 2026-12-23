@@ -31,6 +31,7 @@ export interface State {
   sleep: Record<string, number>
   mood: Record<string, { face?: number; energy?: number }>
   review: Record<string, { well: string; wait: string; next: string }>
+  journal: Record<string, { good: string[]; mind: string; tags?: string[]; updatedAt: number }>
 }
 
 export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'money'
@@ -85,7 +86,7 @@ function samples() {
 }
 
 export function fresh(): State {
-  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, countdown: { title: 'New Year', date: '2027-01-01' }, habits: starterHabits(), logs: {}, timer: null, sleep: {}, mood: {}, review: {}, ...samples() }
+  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, countdown: { title: 'New Year', date: '2027-01-01' }, habits: starterHabits(), logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, ...samples() }
 }
 
 /** Stage 1 starter names. Ones the user never edited take the current defaults. */
