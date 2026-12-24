@@ -29,7 +29,7 @@ export default function Sidebar({ section, level, progress, onSection, onAdd, on
           <span>{label}</span>
         </button>
       ))}
-      <button className="bottom" onClick={onSettings} title="Settings"><Settings size={18} strokeWidth={1.7} /><span>Settings</span></button>
+      <button className={section === 'settings' ? 'bottom active' : 'bottom'} onClick={onSettings} title="Settings" aria-current={section === 'settings' ? 'page' : undefined}><Settings size={18} strokeWidth={1.7} /><span>Settings</span></button>
       <div className="lvl" style={{ '--p': progress } as React.CSSProperties} title={`Level ${level}`}><i>{level}</i></div>
     </nav>
   )

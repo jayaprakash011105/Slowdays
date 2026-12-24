@@ -9,7 +9,7 @@ import LibraryPage from './components/Library'
 import MoneyPage from './components/Money'
 import NotesPage from './components/Notes'
 import ResetPage from './components/Reset'
-import SyncPanel from './components/SyncPanel'
+import SettingsPage from './components/Settings'
 import { Sync } from './components/useSync'
 import { SleepCard } from './components/cards/Life'
 import { WaterCard } from './components/cards/Water'
@@ -88,7 +88,7 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
   const [calendarView, setCalendarView] = useState<View>(() => (matchMedia('(max-width: 700px)').matches ? 'day' : 'week'))
   const [editing, setEditing] = useState<Habit | 'new' | null>(null)
   const [picking, setPicking] = useState(false)
-  const [dialog, setDialog] = useState<'quick' | 'settings' | null>(null)
+  const [dialog, setDialog] = useState<'quick' | null>(null)
   // A look picked by hand lasts until the clock moves on to the next part of the day.
   const [preview, setPreview] = useState<{ phase: Phase; during: Phase } | null>(null)
   const [now, setNow] = useState(() => new Date())
@@ -101,7 +101,8 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
   }, [state.timer])
 
   const real = phaseFor(now.getHours())
-  const phase = preview?.during === real ? preview.phase : real
+  const usual = state.look === 'auto' ? real : state.look
+  const phase = preview?.during === usual ? preview.phase : usual
   useEffect(() => {
     const root = document.documentElement
     root.dataset.theme = THEMES[phase].theme
@@ -169,7 +170,7 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
 
   return (
     <div className="app">
-      <Sidebar section={section} level={level} progress={(xp % XP_PER_LEVEL) / XP_PER_LEVEL} onSection={(id) => { setCalendarView(narrow ? 'day' : 'week'); setSection(id) }} onAdd={() => setDialog('quick')} onSettings={() => setDialog('settings')} />
+      <Sidebar section={section} level={level} progress={(xp % XP_PER_LEVEL) / XP_PER_LEVEL} onSection={(id) => { setCalendarView(narrow ? 'day' : 'week'); setSection(id) }} onAdd={() => setDialog('quick')} onSettings={() => setSection('settings')} />
 
       <main>
         {section === 'calendar' ? (
@@ -188,6 +189,8 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
           <NotesPage store={store} today={today} />
         ) : section === 'reset' ? (
           <ResetPage store={store} today={today} />
+        ) : section === 'settings' ? (
+          <SettingsPage store={store} sync={sync} />
         ) : section !== 'home' ? (
           <section className="card soon">
             <current.Icon size={34} />
@@ -217,7 +220,7 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
                 <span className="pill"><Flame size={14} /> {best} {best === 1 ? 'day' : 'days'}</span>
                 <span className="pill"><Zap size={14} /> {xpToday} XP today</span>
                 <div className="pill phases" role="group" aria-label="Time of day">
-                  {PHASES.map(([p, Icon]) => <button key={p} aria-label={THEMES[p].name} title={p === real ? `${THEMES[p].name} (now)` : THEMES[p].name} aria-pressed={phase === p} onClick={() => setPreview(p === real ? null : { phase: p, during: real })}><Icon size={15} /></button>)}
+                  {PHASES.map(([p, Icon]) => <button key={p} aria-label={THEMES[p].name} title={p === real ? `${THEMES[p].name} (now)` : THEMES[p].name} aria-pressed={phase === p} onClick={() => setPreview(p === usual ? null : { phase: p, during: usual })}><Icon size={15} /></button>)}
                 </div>
               </div>
             </section>
@@ -285,16 +288,6 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
       {picking && <TrackerLibrary habits={habits} onAdd={store.saveHabit} onRemove={store.removeHabit} onClose={() => setPicking(false)} onCustom={() => { setPicking(false); setEditing('new') }} />}
       {editing && <HabitEditor habit={editing === 'new' ? null : editing} onSave={store.saveHabit} onDelete={store.removeHabit} onClose={() => setEditing(null)} />}
       {dialog === 'quick' && <QuickAdd store={store} today={today} onClose={() => setDialog(null)} />}
-      {dialog === 'settings' && (
-        <Modal title="Settings" onClose={() => setDialog(null)}>
-          <form method="dialog">
-            <label>Your name<input value={state.name} maxLength={24} onChange={(e) => store.patch({ name: e.target.value })} /></label>
-            <label>Books to read this year<input type="number" min={1} value={state.readingGoal} onChange={(e) => store.patch({ readingGoal: Math.max(1, Number(e.target.value) || 1) })} /></label>
-            <footer><span /><button className="primary">Done</button></footer>
-          </form>
-          {sync && <SyncPanel sync={sync} />}
-        </Modal>
-      )}
     </div>
   )
 }

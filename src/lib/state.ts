@@ -31,6 +31,8 @@ export interface State {
   version: 1
   name: string
   theme: string
+  /** 'auto' follows the time of day; otherwise the look that always shows. */
+  look: 'auto' | 'dawn' | 'day' | 'dusk' | 'night'
   readingGoal: number
   budget: number
   /** Monthly limit for a spending category; none means no limit. */
@@ -66,7 +68,7 @@ export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'm
 
 /** A new planner holds nothing: everything in it is something its owner typed. */
 export function fresh(): State {
-  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, budget: 0, limits: {}, word: '', links: [], spending: SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color })), countdown: { title: 'New Year', date: '2027-01-01' }, habits: [], logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, tasks: [], events: [], books: [], goals: [], visions: [], notebooks: [], notes: [], money: [], bills: [] }
+  return { version: 1, name: '', theme: 'mocha', look: 'auto', readingGoal: 24, budget: 0, limits: {}, word: '', links: [], spending: SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color })), countdown: { title: 'New Year', date: '2027-01-01' }, habits: [], logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, tasks: [], events: [], books: [], goals: [], visions: [], notebooks: [], notes: [], money: [], bills: [] }
 }
 
 /** Earlier builds filled a new planner with examples and starter habits. Whatever was never touched goes. */

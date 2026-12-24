@@ -6,7 +6,7 @@ import { State } from './state'
  */
 
 const MAPS = ['limits', 'sleep', 'mood', 'review'] as const
-const VALUES = ['name', 'theme', 'readingGoal', 'budget', 'word', 'links', 'spending', 'countdown', 'timer'] as const
+const VALUES = ['name', 'theme', 'look', 'readingGoal', 'budget', 'word', 'links', 'spending', 'countdown', 'timer'] as const
 const LISTS = ['habits', 'tasks', 'events', 'books', 'goals', 'visions', 'notebooks', 'notes', 'money', 'bills'] as const
 
 type Timed = { updatedAt: number }
