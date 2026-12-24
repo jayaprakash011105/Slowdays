@@ -92,6 +92,8 @@ export function useSync(store: Store, user: User) {
     changePassword: async (password: string) => (await cloud!.auth.updateUser({ password })).error?.message ?? '',
     // What is not yet online would be lost with the device's copy, so that is asked about first.
     signOut: async () => {
+      // A save already under way finishes first, so it is not mistaken for a failed one.
+      for (let i = 0; i < 50 && running.current; i++) await new Promise((r) => setTimeout(r, 100))
       if (ready && !(await sync()) && !confirm('Some changes may not be saved online yet. Sign out anyway?')) return
       await signOut()
     },

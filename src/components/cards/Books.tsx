@@ -158,8 +158,8 @@ export function Library({ store, perDay, onRead, onOpen }: { store: Store; perDa
       <div className="shelf" onPointerMove={turnOut} onPointerLeave={turnBack}>
         {spines.slice(onTop).map((b) => <Spine key={b.id} book={b} art={books.indexOf(b) + 2} onClick={openBook(b.id)} />)}
         <div className="count">
-          <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#e6dccb" strokeWidth="4" /><circle className="arc" cx="30" cy="30" r="24" fill="none" stroke="#b8434a" strokeWidth="4" pathLength="100" strokeDasharray={`${Math.min(100, (finished.length / goal) * 100)} 100`} transform="rotate(-90 30 30)" /></svg>
-          <b>{finished.length}</b><small>of {goal} in {new Date().getFullYear()}</small>
+          <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#e6dccb" strokeWidth="4" /><circle className="arc" cx="30" cy="30" r="24" fill="none" stroke="#b8434a" strokeWidth="4" pathLength="100" strokeDasharray={`${goal ? Math.min(100, (finished.length / goal) * 100) : 0} 100`} transform="rotate(-90 30 30)" /></svg>
+          <b>{finished.length}</b><small>{goal ? `of ${goal} in` : 'read in'} {new Date().getFullYear()}</small>
         </div>
         <svg className="candle" viewBox="0 0 40 80" aria-hidden="true"><circle className="halo" cx="20" cy="22" r="19" fill="#ffcf7a" /><path className="flame" d="M20 8c7 9 5 18 0 18s-7-9 0-18Z" fill="#ffc45e" /><rect x="10" y="30" width="20" height="48" rx="3" fill="#f6ead6" /><rect x="10" y="46" width="20" height="14" fill="#b9645a" /></svg>
         <svg className="cat" viewBox="0 0 80 80" aria-hidden="true"><path d="M20 78c0-24 6-34 14-36L20 14l14 10h12l14-10-6 28c8 6 10 18 10 36Z" fill="#241f30" /><path className="tail" d="M66 78c14-2 12-22 4-24" stroke="#241f30" strokeWidth="7" fill="none" strokeLinecap="round" /><g className="blink" fill="#f2cf4f"><circle cx="33" cy="34" r="3.5" /><circle cx="49" cy="34" r="3.5" /></g></svg>

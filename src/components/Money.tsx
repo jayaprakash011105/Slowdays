@@ -113,7 +113,7 @@ export default function Money({ store, today }: { store: Store; today: string })
   const name = new Date(`${month}-01T12:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
   const first = all.reduce((a, m) => (m.day < a ? m.day : a), today)
   const date = (i: number) => `${month}-${String(i + 1).padStart(2, '0')}`
-  const tracked = (i: number) => date(i) >= first && date(i) <= today
+  const tracked = (i: number) => all.length > 0 && date(i) >= first && date(i) <= today
   const free = days.filter((v, i) => !v && tracked(i)).length
   const monday = weekStart(today)
   const inRange = range === 'today' ? all.filter((m) => m.day === today) : range === 'week' ? all.filter((m) => m.day >= monday && m.day <= addDays(monday, 6)) : list
@@ -206,10 +206,12 @@ export default function Money({ store, today }: { store: Store; today: string })
               {([['today', 'Today'], ['week', 'This week'], ['month', 'This month']] as const).map(([id, label]) => <button key={id} aria-pressed={!picked && range === id} onClick={() => show(id)}>{label}</button>)}
             </div>
           </div>
-          <div className="mon-usual">
-            <small>One tap</small>
-            {usuals(all).map((u) => <button key={u.title + u.amount} onClick={() => log(u.title, u.amount)}>{categoryOf(u, categories).icon} {u.title} <b>{rupees(u.amount)}</b></button>)}
-          </div>
+          {usuals(all).length > 0 && (
+            <div className="mon-usual">
+              <small>One tap</small>
+              {usuals(all).map((u) => <button key={u.title + u.amount} onClick={() => log(u.title, u.amount)}>{categoryOf(u, categories).icon} {u.title} <b>{rupees(u.amount)}</b></button>)}
+            </div>
+          )}
           <form className="mon-quick" onSubmit={addQuick}>
             <input type="number" min="0.01" step="0.01" placeholder="₹ Amount" aria-label="Amount" value={quick.amount} onChange={(e) => setQuick({ ...quick, amount: e.target.value })} />
             <input placeholder="What was it? e.g. groceries" aria-label="What was it" maxLength={60} value={quick.title} onChange={(e) => setQuick({ ...quick, title: e.target.value })} />

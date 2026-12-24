@@ -182,12 +182,19 @@ export function Countdown({ store, today }: { store: Store; today: string }) {
   const days = Math.round((Date.parse(date) - Date.parse(today)) / 86400000)
   return (
     <>
+      {!date ? (
+        <button className="card countdown" onClick={() => setOpen(true)}>
+          <h2>Countdown</h2>
+          <p>Pick a day to count down to.</p>
+        </button>
+      ) : (
       <button className="card countdown" onClick={() => setOpen(true)} aria-label={`Countdown to ${title}. Change`}>
         <h2>{title}</h2>
         <p>{new Date(`${date}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
         <b>{Math.abs(days)}</b>
         <span>{Math.abs(days) === 1 ? 'day' : 'days'} {days < 0 ? 'ago' : 'to go'}</span>
       </button>
+      )}
       {open && (
         <FormModal title="Countdown" onClose={() => setOpen(false)} fields={[{ name: 'title', label: 'Counting down to', value: title }, { name: 'date', label: 'Date', type: 'date', value: date }]}
           onSave={(v) => v.title && v.date && store.patch({ countdown: { title: v.title, date: v.date } })} />

@@ -23,8 +23,8 @@ test('the daily allowance covers the days still left', () => {
 
 test('repeated spends come first among the usual ones', () => {
   const list = usuals([entry('Coffee', 40, '2027-01-01'), { ...entry('Coffee', 40, '2027-01-02'), id: 'c2' }, entry('once', 9, '2027-01-03')])
-  expect(list[0]).toEqual({ title: 'Coffee', amount: 40 })
-  expect(list).toHaveLength(5)
+  expect(list).toEqual([{ title: 'Coffee', amount: 40 }])
+  expect(usuals([])).toEqual([])
 })
 
 test('bills fit short months, and the trend ends on the chosen month', () => {

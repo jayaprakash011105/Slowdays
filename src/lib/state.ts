@@ -1,4 +1,3 @@
-import { SPENDING } from './money'
 import { addDays } from './dates'
 import { GLASS_L, Habit, Logs, WATER_GOAL_L, WATER_MAX_L } from './habits'
 
@@ -68,7 +67,7 @@ export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'm
 
 /** A new planner holds nothing: everything in it is something its owner typed. */
 export function fresh(): State {
-  return { version: 1, name: '', theme: 'mocha', look: 'auto', readingGoal: 24, budget: 0, limits: {}, word: '', links: [], spending: SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color })), countdown: { title: 'New Year', date: '2027-01-01' }, habits: [], logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, tasks: [], events: [], books: [], goals: [], visions: [], notebooks: [], notes: [], money: [], bills: [] }
+  return { version: 1, name: '', theme: 'mocha', look: 'auto', readingGoal: 0, budget: 0, limits: {}, word: '', links: [], spending: [], countdown: { title: '', date: '' }, habits: [], logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, tasks: [], events: [], books: [], goals: [], visions: [], notebooks: [], notes: [], money: [], bills: [] }
 }
 
 /** Earlier builds filled a new planner with examples and starter habits. Whatever was never touched goes. */

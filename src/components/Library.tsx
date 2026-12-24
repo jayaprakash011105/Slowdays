@@ -113,12 +113,12 @@ export default function Library({ store, today, perDay, pagesOn, onRead }: { sto
         <section className="card lib-goal">
           <h2>{year} goal</h2>
           <div className="lib-ring">
-            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" /><circle className="arc" cx="50" cy="50" r="43" pathLength="100" strokeDasharray={`${Math.min(100, (done / goal) * 100)} 100`} opacity={done ? 1 : 0} /></svg>
-            <b>{done}</b><small>of {goal} books</small>
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" /><circle className="arc" cx="50" cy="50" r="43" pathLength="100" strokeDasharray={`${goal ? Math.min(100, (done / goal) * 100) : 0} 100`} opacity={done ? 1 : 0} /></svg>
+            <b>{done}</b><small>{goal ? `of ${goal} books` : 'books'}</small>
           </div>
           <div className="lib-set">
-            <button onClick={() => setGoal(goal - 1)} aria-label="Lower the goal"><Minus size={15} /></button>
-            <span>{done >= goal ? 'Goal reached' : ahead > 0 ? `${ahead} ahead of pace` : ahead < 0 ? `${-ahead} behind pace` : 'Right on pace'}</span>
+            <button disabled={goal < 2} onClick={() => setGoal(goal - 1)} aria-label="Lower the goal"><Minus size={15} /></button>
+            <span>{!goal ? 'Set a goal with +' : done >= goal ? 'Goal reached' : ahead > 0 ? `${ahead} ahead of pace` : ahead < 0 ? `${-ahead} behind pace` : 'Right on pace'}</span>
             <button onClick={() => setGoal(goal + 1)} aria-label="Raise the goal"><Plus size={15} /></button>
           </div>
         </section>

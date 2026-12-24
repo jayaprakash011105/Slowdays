@@ -25,7 +25,11 @@ describe('migrate', () => {
   it('starts a new planner with nothing in it', () => {
     const s = migrate({})
     for (const list of [s.habits, s.tasks, s.events, s.books, s.goals, s.visions, s.notebooks, s.notes, s.money, s.bills]) expect(list).toEqual([])
-    expect(s.budget).toBe(0)
+    expect(s).toMatchObject({ name: '', budget: 0, readingGoal: 0, spending: [], countdown: { title: '', date: '' } })
+  })
+  it('gives a returning account back what it had', () => {
+    const saved = { readingGoal: 12, countdown: { title: 'Trip', date: '2027-03-01' }, spending: [{ id: 'food', label: 'Food', icon: 'x', color: '#000' }] }
+    expect(migrate(saved)).toMatchObject(saved)
   })
   it('clears the old starters but keeps whatever was used', () => {
     const s = migrate({

@@ -72,18 +72,14 @@ export function perDayLeft(budget: number, spent: number, today: string): number
   return Math.max(0, Math.floor((budget - spent) / remaining))
 }
 
-const USUAL = [['Tea', 20], ['Lunch', 150], ['Auto', 80], ['Groceries', 500], ['Recharge', 299]] as const
-
-/** The spends typed most often, topped up with everyday ones until there are five. */
+/** Up to five spends typed more than once, the most frequent first. */
 export function usuals(entries: Money[]): { title: string; amount: number }[] {
   const seen = new Map<string, { title: string; amount: number; times: number }>()
   for (const m of entries.filter((x) => !x.income && !x.billId)) {
     const key = `${m.title.toLowerCase()} ${m.amount}`
     seen.set(key, { title: m.title, amount: m.amount, times: (seen.get(key)?.times ?? 0) + 1 })
   }
-  const often = [...seen.values()].filter((x) => x.times > 1).sort((a, b) => b.times - a.times)
-  const names = new Set(often.map((x) => x.title.toLowerCase()))
-  return [...often, ...USUAL.filter(([t]) => !names.has(t.toLowerCase())).map(([title, amount]) => ({ title, amount }))]
+  return [...seen.values()].filter((x) => x.times > 1).sort((a, b) => b.times - a.times)
     .slice(0, 5)
     .map(({ title, amount }) => ({ title, amount }))
 }
