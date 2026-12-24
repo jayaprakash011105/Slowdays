@@ -140,7 +140,7 @@ export default function Settings({ store, sync }: Props) {
           <Amount label="Monthly budget (₹)" value={state.budget} min={1} onSave={(budget) => patch({ budget })} />
         </Card>
 
-        <Card title="Countdown" note="The day counted down to on your home screen.">
+        <Card title="Countdown" note="The day counted down to on your home screen." area="countdown">
           <label>Name<input value={state.countdown.title} maxLength={24} onChange={(e) => patch({ countdown: { ...state.countdown, title: e.target.value } })} /></label>
           <label>Date<input type="date" value={state.countdown.date} onChange={(e) => e.target.value && patch({ countdown: { ...state.countdown, date: e.target.value } })} /></label>
         </Card>
@@ -151,11 +151,11 @@ export default function Settings({ store, sync }: Props) {
           <p>The file is not locked, so keep it somewhere private.</p>
         </Card>
 
+        {sync && <Card title="Password" note="Set or change the password for signing in by email." area="password"><Password sync={sync} /></Card>}
+
         <Card title="Start over" note="Deletes every habit, book, note and entry, on all your devices. It cannot be undone." area="over">
           <StartOver store={store} />
         </Card>
-
-        {sync && <Card title="Password" note="Set or change the password for signing in by email." area="password"><Password sync={sync} /></Card>}
       </div>
     </div>
   )

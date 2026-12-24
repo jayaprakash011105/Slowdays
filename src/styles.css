@@ -1420,7 +1420,9 @@ dialog.rs-reward[open] { animation: rs-pop .5s cubic-bezier(.3, 1.5, .5, 1); }
 .set-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .set-grid > .card { display: flex; flex-direction: column; gap: 12px; }
 .set-grid > .card > p { margin-top: -10px; }
-.set-grid > .set-account, .set-grid > .set-look, .set-grid > .set-password { grid-column: 1 / -1; }
+.set-grid > .set-account, .set-grid > .set-look, .set-grid > .set-over { grid-column: 1 / -1; }
+/* With two columns the countdown takes a whole row, so Backup and Password share the next. */
+@media (max-width: 1100px) { .set-grid > .set-countdown { grid-column: 1 / -1; } }
 .set-grid form { display: flex; flex-direction: column; gap: 12px; }
 .set-grid label:not(.set-button) { display: flex; flex-direction: column; gap: 4px; font-size: .84rem; color: var(--soft); }
 .set-grid input:not([type='file']) { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; }
@@ -1442,6 +1444,7 @@ dialog.rs-reward[open] { animation: rs-pop .5s cubic-bezier(.3, 1.5, .5, 1); }
   .set-grid > .set-look { grid-column: span 4; }
   .set-grid > .set-account { grid-column: span 2; align-content: center; }
   .set-grid > .set-backup, .set-grid > .set-password { grid-column: span 3; }
+  .set-grid > .set-over { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) { .set-grid > .card { grid-column: 1 / -1; } }
 
@@ -1450,7 +1453,6 @@ dialog.rs-reward[open] { animation: rs-pop .5s cubic-bezier(.3, 1.5, .5, 1); }
 .lib-grid figure:hover .lib-remove, .lib-remove:focus-visible { opacity: 1; }
 @media (hover: none) { .lib-remove { opacity: 1; } }
 .set-danger { color: #b4382f; border-color: currentColor; }
-@media (min-width: 1101px) { .set-grid > .set-over { grid-column: 1 / -1; } }
 nav .menu { display: none; }
 
 /* Phones. Nothing below reaches a wider screen. */
