@@ -7,6 +7,7 @@ import { Store } from '../lib/store'
 import { Art, COLORS, ink, OpenBook } from './cards/Books'
 import Modal from './Modal'
 import { toast } from './Toasts'
+import { ask } from './Confirm'
 
 const FILTERS: [Status | 'all', string][] = [['all', 'All'], ['reading', 'Reading'], ['want', 'Want to read'], ['finished', 'Finished']]
 
@@ -149,7 +150,7 @@ export default function Library({ store, today, perDay, pagesOn, onRead }: { sto
           {shown.map((b) => (
             <figure key={b.id}>
               <button className="lib-tilt" onClick={openBook(b.id)} aria-label={`Open ${b.title}`}><Cover book={b} art={books.indexOf(b)} /></button>
-              <button className="lib-remove" aria-label={`Delete ${b.title}`} title="Delete book" onClick={() => { if (confirm(`Delete “${b.title}” from your library?`)) { store.remove('books', b.id); toast('Book deleted', b.title) } }}><Trash2 size={13} /></button>
+              <button className="lib-remove" aria-label={`Delete ${b.title}`} title="Delete book" onClick={async () => { if (await ask(`Delete “${b.title}”?`, 'It leaves your library for good.')) { store.remove('books', b.id); toast('Book deleted', b.title) } }}><Trash2 size={13} /></button>
               <figcaption>
                 {statusOf(b) === 'finished' ? (
                   <span className="lib-stars" role="group" aria-label={`Rating for ${b.title}`}>

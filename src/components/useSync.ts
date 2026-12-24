@@ -4,6 +4,7 @@ import { migrate, State } from '../lib/state'
 import { Store } from '../lib/store'
 import { merge, same } from '../lib/sync'
 import { JOINED, signOut, User } from './useAuth'
+import { ask } from './Confirm'
 
 
 /** Keeps this person's copy on the device in step with their account. */
@@ -94,7 +95,7 @@ export function useSync(store: Store, user: User) {
     signOut: async () => {
       // A save already under way finishes first, so it is not mistaken for a failed one.
       for (let i = 0; i < 50 && running.current; i++) await new Promise((r) => setTimeout(r, 100))
-      if (ready && !(await sync()) && !confirm('Some changes may not be saved online yet. Sign out anyway?')) return
+      if (ready && !(await sync()) && !(await ask('Sign out anyway?', 'Some changes may not be saved online yet.', 'Sign out', false))) return
       await signOut()
     },
   }

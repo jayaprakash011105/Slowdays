@@ -14,6 +14,7 @@ import { Sync } from './components/useSync'
 import { SleepCard } from './components/cards/Life'
 import { WaterCard } from './components/cards/Water'
 import Toasts, { toast } from './components/Toasts'
+import Confirms from './components/Confirm'
 import TrackerLibrary from './components/TrackerLibrary'
 import Flower from './components/Flower'
 import HabitEditor from './components/HabitEditor'
@@ -289,6 +290,7 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
       </main>
 
       <Toasts />
+      <Confirms />
       {picking && <TrackerLibrary habits={habits} onAdd={store.saveHabit} onRemove={store.removeHabit} onClose={() => setPicking(false)} onCustom={() => { setPicking(false); setEditing('new') }} />}
       {editing && <HabitEditor habit={editing === 'new' ? null : editing} onSave={store.saveHabit} onDelete={store.removeHabit} onClose={() => setEditing(null)} />}
       {dialog === 'quick' && <QuickAdd store={store} today={today} onClose={() => setDialog(null)} />}

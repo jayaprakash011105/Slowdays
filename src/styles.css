@@ -1561,3 +1561,15 @@ nav .menu { display: none; }
   .openbook footer { margin-top: 2px; }
   .openbook textarea { height: 78px; }
 }
+
+/* Our own "are you sure?" card. */
+dialog.confirm { width: min(340px, calc(100vw - 40px)); padding: 24px 22px 18px; text-align: center; }
+dialog.confirm[open] { display: flex; flex-direction: column; align-items: center; }
+dialog.confirm h2 { order: 1; margin: 12px 0 6px; font-size: 1.45rem; overflow-wrap: anywhere; }
+.confirm i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--empty); color: var(--accent); }
+.confirm.danger i { background: #b4382f1f; color: #b4382f; }
+.confirm p { order: 2; margin: 0 0 18px; color: var(--soft); }
+.confirm div { order: 3; display: flex; gap: 10px; width: 100%; }
+.confirm div button { flex: 1; padding: 11px; border-radius: 99px; background: var(--empty); font-weight: 600; }
+.confirm div button.yes { background: var(--accent); color: #fff; }
+.confirm.danger div button.yes { background: #b4382f; }

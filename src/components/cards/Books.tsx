@@ -9,6 +9,7 @@ import { finishedIn, statusOf, withPage } from '../../lib/books'
 import { spineAt } from '../../lib/shelf'
 import { toast } from '../Toasts'
 import { usePageTurns } from '../usePageTurns'
+import { ask } from '../Confirm'
 
 export const COLORS = ['#2f6591', '#d9a83c', '#6d2740', '#22262f', '#b9813a', '#a84a45', '#2f5540', '#85a894', '#e8dfcb', '#8a7ab5']
 
@@ -53,7 +54,7 @@ function Spread({ book, perDay, onChange, onRemove, onClose }: OpenBookProps) {
         <p className="eta">{left ? <>{left} pages to go. At {perDay} a day, you finish <b>{finish}</b>.</> : 'Finished. It has a place on your shelf.'}</p>
         <footer>
           {left > 0 && <button className="finish" onClick={() => { set(book.pages); toast('Book finished', book.title) }}>Mark as finished</button>}
-          <button className="trash" onClick={() => confirm(`Delete “${book.title}” from your library?`) && onRemove()} aria-label="Remove book"><Trash2 size={15} /></button>
+          <button className="trash" onClick={async () => (await ask(`Delete “${book.title}”?`, 'It leaves your library for good.')) && onRemove()} aria-label="Remove book"><Trash2 size={15} /></button>
         </footer>
       </div>
       <canvas ref={canvas} className="turns" aria-hidden="true" />

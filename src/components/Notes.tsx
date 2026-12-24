@@ -9,6 +9,7 @@ import Modal from './Modal'
 import Page, { PageHandle } from './Page'
 import { toast } from './Toasts'
 import { usePageTurns } from './usePageTurns'
+import { ask } from './Confirm'
 
 const count = (n: number) => `${n} ${n === 1 ? 'note' : 'notes'}`
 const dayLabel = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
@@ -89,9 +90,9 @@ export default function Notes({ store, today }: { store: Store; today: string })
     store.remove('notebooks', id)
     setBookId(undefined)
   }
-  const askDrop = (b: Notebook) => {
+  const askDrop = async (b: Notebook) => {
     const notes = pagesIn(store.state.notes, b.id).length
-    if (!confirm(`Delete “${b.name}”${notes ? ` and its ${count(notes)}` : ''}?`)) return
+    if (!(await ask(`Delete “${b.name}”?`, notes ? `The notebook and its ${count(notes)} will be gone for good.` : 'This empty notebook will be gone for good.'))) return
     dropBook(b.id)
     toast('Notebook deleted', b.name)
   }

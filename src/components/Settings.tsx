@@ -6,6 +6,7 @@ import { fresh, State } from '../lib/state'
 import { Store } from '../lib/store'
 import { toast } from './Toasts'
 import { Sync } from './useSync'
+import { ask } from './Confirm'
 
 const LOOKS: [State['look'], string, string][] = [
   ['auto', 'Follow the day', 'linear-gradient(135deg, #9fb8e0, #fbe0cc 35%, #6eabdc 55%, #f5a679 75%, #121a3b)'],
@@ -90,7 +91,7 @@ export default function Settings({ store, sync }: Props) {
     try {
       const text = await file.text()
       restore(state, text, Date.now())
-      if (!confirm('Bring back everything in this backup? Settings are replaced by the ones in the file.')) return
+      if (!(await ask('Restore this backup?', 'Everything in it comes back. Settings are replaced by the ones in the file.', 'Restore', false))) return
       patch((s) => restore(s, text, Date.now()))
       toast('Backup restored', file.name)
     } catch {
