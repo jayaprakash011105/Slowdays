@@ -1389,3 +1389,8 @@ dialog.rs-reward[open] { animation: rs-pop .5s cubic-bezier(.3, 1.5, .5, 1); }
   .rs-track { overflow-x: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .rs-page *, dialog.rs-reward, .rs-reward * { animation: none !important; transition: none !important; } }
+
+/* sync, in settings */
+.sync { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sync .hint { margin: 0; }
+.sync > div { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }

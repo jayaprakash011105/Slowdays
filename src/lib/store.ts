@@ -3,6 +3,7 @@ import { toast } from '../components/Toasts'
 import { dayKey } from './dates'
 import { Habit, isWater, valueOn, WATER_MAX_L } from './habits'
 import { Collection, fresh, migrate, State } from './state'
+import { stamp } from './sync'
 
 const KEY = 'slowdays:v1'
 
@@ -35,7 +36,9 @@ const stopped = (s: State): State => {
 }
 
 export function useStore() {
-  const [state, setState] = useState(load)
+  const [state, setRaw] = useState(load)
+  /** Every change made here is timed; what arrives from another device is not. */
+  const setState = (change: (s: State) => State) => setRaw((s) => stamp(s, change(s)))
 
   useEffect(() => {
     try {
@@ -47,7 +50,7 @@ export function useStore() {
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === KEY && e.newValue && e.newValue !== JSON.stringify(state)) setState(load())
+      if (e.key === KEY && e.newValue && e.newValue !== JSON.stringify(state)) setRaw(load())
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -57,6 +60,7 @@ export function useStore() {
 
   return {
     state,
+    receive: (change: (s: State) => State) => setRaw(change),
     patch: (p: Partial<State> | ((s: State) => Partial<State>)) => setState((s) => ({ ...s, ...(typeof p === 'function' ? p(s) : p) })),
     /** Add or replace one record. Editing a sample makes it the user's own. */
     put: <C extends Collection>(c: C, item: State[C][number]) =>
@@ -69,7 +73,7 @@ export function useStore() {
       setState((s) => ({ ...s, [c]: (s[c] as AnyItem[]).map((x) => (x.id === id ? { ...x, deleted: true, updatedAt: Date.now() } : x)) })),
     clearSamples: () =>
       setState((s) => {
-        const keep = <T extends { sample?: boolean }>(l: T[]) => l.filter((x) => !x.sample)
+        const keep = <T extends { sample?: boolean }>(l: T[]) => l.map((x) => (x.sample ? { ...x, sample: false, deleted: true, updatedAt: Date.now() } : x))
         return { ...s, tasks: keep(s.tasks), events: keep(s.events), books: keep(s.books), goals: keep(s.goals), visions: keep(s.visions), notes: keep(s.notes) }
       }),
     setValue: (id: string, day: string, value: number) => setState((s) => withValue(s, id, day, value)),

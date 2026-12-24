@@ -9,6 +9,8 @@ import LibraryPage from './components/Library'
 import MoneyPage from './components/Money'
 import NotesPage from './components/Notes'
 import ResetPage from './components/Reset'
+import SyncPanel from './components/SyncPanel'
+import { useSync } from './components/useSync'
 import { SleepCard } from './components/cards/Life'
 import { WaterCard } from './components/cards/Water'
 import Toasts, { toast } from './components/Toasts'
@@ -82,6 +84,7 @@ function QuickAdd({ store, today, onClose }: { store: Store; today: string; onCl
 export default function App() {
   const store = useStore()
   const { state } = store
+  const sync = useSync(store)
   const narrow = useNarrow()
   const [section, setSection] = useState('home')
   const [calendarView, setCalendarView] = useState<View>(() => (matchMedia('(max-width: 700px)').matches ? 'day' : 'week'))
@@ -293,6 +296,7 @@ export default function App() {
             {hasSamples && <button type="button" className="danger" onClick={store.clearSamples}>Remove example tasks, events, books, goals and wishes</button>}
             <footer><span /><button className="primary">Done</button></footer>
           </form>
+          <SyncPanel sync={sync} />
         </Modal>
       )}
     </div>

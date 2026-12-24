@@ -58,6 +58,8 @@ export interface State {
   mood: Record<string, { face?: number; energy?: number }>
   review: Record<string, { well: string; wait: string; next: string; sealed?: boolean; claimed?: boolean }>
   journal: Record<string, { good: string[]; mind: string; tags?: string[]; updatedAt: number }>
+  /** When settings and daily entries without their own time were last changed, for sync. */
+  stamps: Record<string, number>
 }
 
 export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'money' | 'bills' | 'notebooks' | 'notes'
@@ -123,7 +125,7 @@ function samples() {
 }
 
 export function fresh(): State {
-  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, budget: 30000, limits: {}, word: '', links: [], spending: SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color })), countdown: { title: 'New Year', date: '2027-01-01' }, habits: starterHabits(), logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, ...samples() }
+  return { version: 1, name: '', theme: 'mocha', readingGoal: 24, budget: 30000, limits: {}, word: '', links: [], spending: SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color })), countdown: { title: 'New Year', date: '2027-01-01' }, habits: starterHabits(), logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, ...samples() }
 }
 
 /** Stage 1 starter names. Ones the user never edited take the current defaults. */
