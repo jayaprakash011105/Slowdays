@@ -2,39 +2,31 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { cloud } from '../lib/cloud'
 import { migrate, State } from '../lib/state'
 import { Store } from '../lib/store'
-import { arrive, same } from '../lib/sync'
+import { merge, same } from '../lib/sync'
+import { JOINED, signOut, User } from './useAuth'
 
-const JOINED = 'slowdays:synced'
 
-export function useSync(store: Store) {
-  const [user, setUser] = useState<{ id: string; email: string } | null>(null)
+/** Keeps this person's copy on the device in step with their account. */
+export function useSync(store: Store, user: User) {
   const [status, setStatus] = useState('')
+  // A device that has not fetched this account yet has nothing of theirs to show.
+  const [ready, setReady] = useState(() => localStorage.getItem(JOINED) === user.id)
   const latest = useRef(store)
   latest.current = store
   const running = useRef(false)
   const again = useRef(false)
 
-  useEffect(() => {
-    if (!cloud) return
-    const { data } = cloud.auth.onAuthStateChange((_, session) => {
-      const u = session?.user
-      setUser((was) => (!u ? null : was?.id === u.id ? was : { id: u.id, email: u.email ?? '' }))
-    })
-    return () => data.subscription.unsubscribe()
-  }, [])
-
   const sync = useCallback(async () => {
-    if (!cloud || !user) return
-    if (running.current) { again.current = true; return }
+    if (!cloud) return false
+    if (running.current) { again.current = true; return false }
     running.current = true
     try {
       // Retried when the other device saved in between reading and writing.
       for (let tries = 0; tries < 3; tries++) {
         const { data: row, error } = await cloud.from('planner').select('data, version').maybeSingle()
         if (error) throw error
-        const owner = localStorage.getItem(JOINED)
         const theirs = row ? migrate(row.data) : null
-        const combine = (s: State) => arrive(s, theirs, owner, user.id)
+        const combine = (s: State) => (theirs ? merge(s, theirs) : s)
         const mine = combine(latest.current.state)
         // Applied to whatever is current, so typing during the request is not lost.
         const apply = () => latest.current.receive((s) => {
@@ -44,7 +36,6 @@ export function useSync(store: Store) {
         if (!row) {
           const { error: failed } = await cloud.from('planner').insert({ user_id: user.id, data: mine, version: 1 })
           if (failed) continue
-          if (owner && owner !== user.id) latest.current.receive(() => mine)
         } else {
           apply()
           if (!same(mine, row.data)) {
@@ -56,8 +47,9 @@ export function useSync(store: Store) {
           }
         }
         localStorage.setItem(JOINED, user.id)
+        setReady(true)
         setStatus(`Synced at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`)
-        return
+        return true
       }
       setStatus('Could not sync yet. It will try again.')
     } catch {
@@ -66,19 +58,18 @@ export function useSync(store: Store) {
       running.current = false
       if (again.current) { again.current = false; setTimeout(() => latestSync.current(), 500) }
     }
+    return false
   }, [user])
   const latestSync = useRef(sync)
   latestSync.current = sync
 
   // Shortly after any change, on coming back to the app, and now and then while it is open.
   useEffect(() => {
-    if (!user) return
     const id = setTimeout(sync, 2500)
     return () => clearTimeout(id)
   }, [store.state, user, sync])
 
   useEffect(() => {
-    if (!user) return
     const now = () => { if (document.visibilityState === 'visible') latestSync.current() }
     now()
     const id = setInterval(now, 60000)
@@ -94,20 +85,15 @@ export function useSync(store: Store) {
   }, [user])
 
   return {
-    available: !!cloud,
-    email: user?.email ?? null,
+    email: user.email,
     status,
+    ready,
     syncNow: sync,
-    signIn: async (email: string, password: string) => {
-      const { error } = await cloud!.auth.signInWithPassword({ email, password })
-      return error?.message ?? ''
+    // What is not yet online would be lost with the device's copy, so that is asked about first.
+    signOut: async () => {
+      if (ready && !(await sync()) && !confirm('Some changes may not be saved online yet. Sign out anyway?')) return
+      await signOut()
     },
-    signUp: async (email: string, password: string) => {
-      const { data, error } = await cloud!.auth.signUp({ email, password })
-      return error?.message ?? (data.session ? '' : 'Check your email to confirm the account, then sign in.')
-    },
-    // Anything not yet saved goes up first, since another account on this device would replace it.
-    signOut: async () => { await sync(); await cloud!.auth.signOut({ scope: 'local' }); setStatus('') },
   }
 }
 

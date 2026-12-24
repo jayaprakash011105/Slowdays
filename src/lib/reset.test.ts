@@ -27,7 +27,7 @@ describe('Sunday reset', () => {
 
   it('works out the week so far', () => {
     const s = fresh()
-    s.habits = [{ ...s.habits[0], id: 'a', createdAt: '2026-12-21', target: 1 }]
+    s.habits = [{ id: 'a', name: 'Walk', icon: 'walk', color: '#000000', kind: 'check', target: 1, unit: '', createdAt: '2026-12-21', updatedAt: 1 }]
     s.logs = { '2026-12-21': { a: { value: 1, updatedAt: 0 } } }
     s.money = [{ id: 'm', updatedAt: 0, title: 'x', amount: 40, day: '2026-12-22' }]
     const stats = weekStats(s, '2026-12-21', '2026-12-22')

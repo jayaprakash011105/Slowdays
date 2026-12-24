@@ -3,13 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import '@fontsource/instrument-serif'
 import '@fontsource-variable/inter'
-import App from './App'
+import Root from './components/Root'
 import './styles.css'
 
 registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 )

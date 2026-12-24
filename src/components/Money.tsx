@@ -318,8 +318,8 @@ export default function Money({ store, today }: { store: Store; today: string })
             <path className="mon-glass" d="M58 40h84v14q26 12 26 46v76q0 28-28 28H60q-28 0-28-28v-76q0-34 26-46Z" />
             <rect className="mon-lid" x="50" y="22" width="100" height="18" rx="7" />
           </svg>
-          <b className={left < 0 ? 'mon-over' : ''}>{rupees(left)}</b>
-          <p>{left < 0 ? `Over your ${rupees(budget)} budget` : current ? `of ${rupees(budget)} · ${rupees(perDayLeft(budget, spent, today))} a day` : `of ${rupees(budget)}`}</p>
+          <b className={budget && left < 0 ? 'mon-over' : ''}>{rupees(left)}</b>
+          <p>{!budget ? 'Set a monthly budget with the pencil' : left < 0 ? `Over your ${rupees(budget)} budget` : current ? `of ${rupees(budget)} · ${rupees(perDayLeft(budget, spent, today))} a day` : `of ${rupees(budget)}`}</p>
         </section>
 
         <section className="card mon-where">
@@ -395,13 +395,13 @@ export default function Money({ store, today }: { store: Store; today: string })
 
         <section className="card mon-trend">
           <h2>Six months</h2>
-          <p>The dashed line is your {rupees(budget)} budget. Tap a month to open it.</p>
+          <p>{budget ? `The dashed line is your ${rupees(budget)} budget. ` : ''}Tap a month to open it.</p>
           <div>
-            <i style={{ bottom: `calc(22px + (100% - 40px) * ${budget / peak})` }} />
+            {budget > 0 && <i style={{ bottom: `calc(22px + (100% - 40px) * ${budget / peak})` }} />}
             {months.map((m) => (
               <button key={m.month} aria-pressed={m.month === month} onClick={() => move((Number(m.month.slice(0, 4)) - Number(month.slice(0, 4))) * 12 + Number(m.month.slice(5)) - Number(month.slice(5)))}>
                 <em>{m.spent ? rupees(m.spent) : ''}</em>
-                <span><b className={m.spent > budget ? 'over' : ''} style={{ height: `${(m.spent / peak) * 100}%` }} /></span>
+                <span><b className={budget && m.spent > budget ? 'over' : ''} style={{ height: `${(m.spent / peak) * 100}%` }} /></span>
                 {new Date(`${m.month}-01T12:00`).toLocaleDateString('en-GB', { month: 'short' })}
               </button>
             ))}
@@ -432,7 +432,7 @@ export default function Money({ store, today }: { store: Store; today: string })
         }} />}
       {keeping && <ReceiptKeep receipt={keeping.receipt} from={keeping.from} onDone={() => { saidSaved(keeping.receipt.file); setKeeping(null); setPrinted((n) => n + 1) }} />}
       {editing && <EntryForm categories={categories} entry={editing} onClose={() => setEditing(null)} onSave={(e) => { store.put('money', e); setMonth(e.day.slice(0, 7)); setPicked(null); setOnly(null) }} />}
-      {budgeting && <FormModal title="Monthly budget" fields={[{ name: 'budget', label: 'How much for a month (₹)', type: 'number', value: String(budget), required: true }]} onClose={() => setBudgeting(false)}
+      {budgeting && <FormModal title="Monthly budget" fields={[{ name: 'budget', label: 'How much for a month (₹)', type: 'number', value: budget ? String(budget) : '', required: true }]} onClose={() => setBudgeting(false)}
         onSave={(v) => { const n = Math.round(Number(v.budget)); if (n > 0) store.patch(() => ({ budget: n })) }} />}
     </div>
   )

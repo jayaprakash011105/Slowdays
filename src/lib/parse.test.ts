@@ -20,26 +20,35 @@ describe('parseQuick', () => {
 })
 
 describe('migrate', () => {
-  it('keeps stage 1 data and adds the new habits once', () => {
-    const old = { version: 1 as const, name: 'JAI', habits: [{ id: 'water', name: 'My water' } as never], logs: {}, timer: null }
-    const next = migrate(old)
-    expect(next.name).toBe('JAI')
-    expect(next.habits[0].name).toBe('My water')
-    expect(next.habits).toHaveLength(14)
-    expect(migrate(next).habits).toHaveLength(14)
+  const habit = (id: string, updatedAt: number) => ({ id, name: id, updatedAt }) as never
+
+  it('starts a new planner with nothing in it', () => {
+    const s = migrate({})
+    for (const list of [s.habits, s.tasks, s.events, s.books, s.goals, s.visions, s.notebooks, s.notes, s.money, s.bills]) expect(list).toEqual([])
+    expect(s.budget).toBe(0)
+  })
+  it('clears the old starters but keeps whatever was used', () => {
+    const s = migrate({
+      habits: [habit('untouched', 0), habit('ticked', 0), habit('edited', 5)],
+      logs: { d: { ticked: { value: 1, updatedAt: 1 } } },
+      tasks: [{ id: 'sample-t0', updatedAt: 0, sample: true } as never, { id: 'mine', updatedAt: 3 } as never],
+      notebooks: [{ id: 'nb-ideas', updatedAt: 0 } as never, { id: 'nb-lists', updatedAt: 0 } as never],
+      notes: [{ id: 'n', book: 'nb-lists', updatedAt: 2, body: '' } as never],
+      budget: 30000,
+    })
+    expect(s.habits.map((h) => h.id)).toEqual(['ticked', 'edited'])
+    expect(s.tasks.map((t) => t.id)).toEqual(['mine'])
+    expect(s.notebooks.map((b) => b.id)).toEqual(['nb-lists'])
+    expect(s.budget).toBe(0)
+    expect(migrate({ budget: 30000, stamps: { budget: 1 } }).budget).toBe(30000)
   })
   it('turns glasses of water into litres, keeping finished days finished', () => {
-    const habits = [{ id: 'water', name: 'Drink water', icon: 'water', unit: 'glasses', target: 8, updatedAt: 0 }] as never
+    const habits = [{ id: 'water', name: 'Drink water', icon: 'water', unit: 'glasses', target: 8, updatedAt: 1 }] as never
     const logs = { a: { water: { value: 8, updatedAt: 1 } }, b: { water: { value: 4, updatedAt: 1 } } }
-    const next = migrate({ habits, logs, tasks: [] })
+    const next = migrate({ habits, logs })
     expect(next.habits[0]).toMatchObject({ unit: 'L', target: 3.5 })
     expect(next.logs.a.water.value).toBe(3.5)
     expect(next.logs.b.water.value).toBe(1.75)
     expect(migrate(next).logs.a.water.value).toBe(3.5)
-  })
-  it('renames only untouched stage 1 starters', () => {
-    const h = (updatedAt: number) => ({ id: 'move', name: 'Move your body', updatedAt, createdAt: '2026-12-22' }) as never
-    expect(migrate({ habits: [h(0)], tasks: [] }).habits[0].name).toBe('Gym / workout')
-    expect(migrate({ habits: [h(5)], tasks: [] }).habits[0].name).toBe('Move your body')
   })
 })

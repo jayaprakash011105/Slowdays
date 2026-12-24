@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { fresh, State } from './state'
-import { arrive, merge, same, stamp, withoutSamples } from './sync'
+import { merge, same, stamp } from './sync'
 
 const task = (id: string, updatedAt: number, title = id, extra = {}) => ({ id, updatedAt, title, day: '', done: false, ...extra })
-const planner = (over: Partial<State>): State => ({ ...fresh(), tasks: [], ...over })
+const planner = (over: Partial<State>): State => ({ ...fresh(), ...over })
 
 describe('sync', () => {
   it('keeps changes made to different records, and the newer of the same one', () => {
@@ -37,19 +37,6 @@ describe('sync', () => {
   it('takes the newer habit log', () => {
     const log = (value: number, updatedAt: number) => planner({ logs: { d: { water: { value, updatedAt } } } })
     expect(merge(log(2, 9), log(1, 3)).logs.d.water.value).toBe(2)
-  })
-
-  it('leaves examples behind when a new device joins', () => {
-    expect(withoutSamples(fresh()).tasks).toEqual([])
-  })
-
-  it('never carries one account into another', () => {
-    const local = planner({ tasks: [task('mine', 9)] })
-    const theirs = planner({ tasks: [task('yours', 1)] })
-    expect(arrive(local, theirs, 'a', 'b').tasks.map((t) => t.id)).toEqual(['yours'])
-    expect(arrive(local, null, 'a', 'b').tasks.map((t) => t.id)).not.toContain('mine')
-    expect(arrive(local, theirs, 'b', 'b').tasks.map((t) => t.id)).toEqual(['mine', 'yours'])
-    expect(arrive(local, null, null, 'b')).toBe(local)
   })
 
   it('compares without caring about key order', () => {

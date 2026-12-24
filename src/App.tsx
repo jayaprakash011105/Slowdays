@@ -10,7 +10,7 @@ import MoneyPage from './components/Money'
 import NotesPage from './components/Notes'
 import ResetPage from './components/Reset'
 import SyncPanel from './components/SyncPanel'
-import { useSync } from './components/useSync'
+import { Sync } from './components/useSync'
 import { SleepCard } from './components/cards/Life'
 import { WaterCard } from './components/cards/Water'
 import Toasts, { toast } from './components/Toasts'
@@ -28,8 +28,8 @@ import { FULL_TREE } from './lib/tree'
 import { Habit, isDone, streakFor, totalXp, valueOn, xpFor, XP_PER_LEVEL, XP_PER_TASK, isWater, litres } from './lib/habits'
 import { checkedIn, entryDays, XP_PER_CHECKIN } from './lib/journal'
 import { parseQuick } from './lib/parse'
-import { Item, lastDays, live } from './lib/state'
-import { Store, useStore } from './lib/store'
+import { lastDays, live } from './lib/state'
+import { Store } from './lib/store'
 
 const PHASES: [Phase, typeof Sun][] = [['dawn', Sunrise], ['day', Sun], ['dusk', Sunset], ['night', Moon]]
 /** The whole screen takes the theme of the time of day. */
@@ -81,10 +81,8 @@ function QuickAdd({ store, today, onClose }: { store: Store; today: string; onCl
   )
 }
 
-export default function App() {
-  const store = useStore()
+export default function App({ store, sync }: { store: Store; sync?: Sync }) {
   const { state } = store
-  const sync = useSync(store)
   const narrow = useNarrow()
   const [section, setSection] = useState('home')
   const [calendarView, setCalendarView] = useState<View>(() => (matchMedia('(max-width: 700px)').matches ? 'day' : 'week'))
@@ -163,7 +161,6 @@ export default function App() {
   }, [checked])
   const current = SECTIONS.find((s) => s.id === section)!
   const water = habits.find(isWater)
-  const hasSamples = [state.tasks, state.events, state.books, state.goals, state.visions].some((l) => live<Item>(l).some((x) => x.sample))
 
   const addTo = (icon: string, amount: number) => {
     const h = habit(icon)
@@ -214,7 +211,7 @@ export default function App() {
               </div>
               <div className="greeting">
                 <h1>{greeting}{state.name && `, ${state.name}`}</h1>
-                <p>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}. {done.length} of {habits.length} in bloom.</p>
+                <p>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}. {habits.length ? `${done.length} of ${habits.length} in bloom.` : 'Plant your first habit.'}</p>
               </div>
               <div className="stats">
                 <span className="pill"><Flame size={14} /> {best} {best === 1 ? 'day' : 'days'}</span>
@@ -293,10 +290,9 @@ export default function App() {
           <form method="dialog">
             <label>Your name<input value={state.name} maxLength={24} onChange={(e) => store.patch({ name: e.target.value })} /></label>
             <label>Books to read this year<input type="number" min={1} value={state.readingGoal} onChange={(e) => store.patch({ readingGoal: Math.max(1, Number(e.target.value) || 1) })} /></label>
-            {hasSamples && <button type="button" className="danger" onClick={store.clearSamples}>Remove example tasks, events, books, goals and wishes</button>}
             <footer><span /><button className="primary">Done</button></footer>
           </form>
-          <SyncPanel sync={sync} />
+          {sync && <SyncPanel sync={sync} />}
         </Modal>
       )}
     </div>

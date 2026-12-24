@@ -5,7 +5,7 @@ import { Habit, isWater, valueOn, WATER_MAX_L } from './habits'
 import { Collection, fresh, migrate, State } from './state'
 import { stamp } from './sync'
 
-const KEY = 'slowdays:v1'
+export const KEY = 'slowdays:v1'
 
 function load(): State {
   const raw = localStorage.getItem(KEY)
@@ -71,11 +71,6 @@ export function useStore() {
       }),
     remove: (c: Collection, id: string) =>
       setState((s) => ({ ...s, [c]: (s[c] as AnyItem[]).map((x) => (x.id === id ? { ...x, deleted: true, updatedAt: Date.now() } : x)) })),
-    clearSamples: () =>
-      setState((s) => {
-        const keep = <T extends { sample?: boolean }>(l: T[]) => l.map((x) => (x.sample ? { ...x, sample: false, deleted: true, updatedAt: Date.now() } : x))
-        return { ...s, tasks: keep(s.tasks), events: keep(s.events), books: keep(s.books), goals: keep(s.goals), visions: keep(s.visions), notes: keep(s.notes) }
-      }),
     setValue: (id: string, day: string, value: number) => setState((s) => withValue(s, id, day, value)),
     addValue: (id: string, day: string, delta: number) => setState((s) => withValue(s, id, day, valueOn(s.logs, id, day) + delta)),
     startTimer: (habitId: string) => setState((s) => ({ ...stopped(s), timer: { habitId, startedAt: Date.now() } })),

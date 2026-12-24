@@ -1,4 +1,4 @@
-import { fresh, State } from './state'
+import { State } from './state'
 
 /**
  * Combines two copies of the planner. Records carry their own updatedAt; everything else
@@ -63,24 +63,6 @@ export function merge(mine: State, theirs: State): State {
   out.stamps = Object.fromEntries([...new Set([...Object.keys(mine.stamps ?? {}), ...Object.keys(theirs.stamps ?? {})])]
     .map((k) => [k, Math.max(at(mine, k), at(theirs, k))]))
   return out
-}
-
-/** A device joining for the first time brings what was typed on it, not its examples. */
-export function withoutSamples(s: State): State {
-  const out = { ...s }
-  for (const k of LISTS) (out as unknown as Dict)[k] = (s[k] as { sample?: boolean }[]).filter((x) => !x.sample)
-  return out
-}
-
-/**
- * What this device should hold once it meets a signed-in account. `owner` is whoever last synced here;
- * one person's planner must never be carried into another's account.
- */
-export function arrive(local: State, theirs: State | null, owner: string | null, user: string): State {
-  const someoneElses = !!owner && owner !== user
-  if (!theirs) return someoneElses ? fresh() : local
-  if (someoneElses) return theirs
-  return merge(owner ? local : withoutSamples(local), theirs)
 }
 
 /** Equal whatever order the keys come back from the database in. */

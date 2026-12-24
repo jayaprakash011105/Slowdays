@@ -1394,3 +1394,22 @@ dialog.rs-reward[open] { animation: rs-pop .5s cubic-bezier(.3, 1.5, .5, 1); }
 .sync { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .sync .hint { margin: 0; }
 .sync > div { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+
+.auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.auth.hero { height: auto; margin: 0; border-radius: 0; }
+.auth-card { position: relative; z-index: 1; width: min(360px, 100%); display: grid; gap: 14px; text-align: center; color: var(--ink); }
+.auth-card h1 { margin: 0; font-family: var(--serif); font-size: 44px; font-weight: 400; color: var(--ink); text-shadow: none; }
+.auth-card p { margin: 0; }
+.auth-card form { display: grid; gap: 12px; text-align: left; }
+.auth-google { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px; border: 1px solid var(--line); border-radius: 999px; }
+.auth-google svg { width: 18px; height: 18px; }
+.auth-or { display: flex; align-items: center; gap: 10px; color: var(--soft); font-size: 13px; }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.auth-switch { color: var(--soft); font-size: 13px; }
+.auth-wait { display: flex; justify-content: center; gap: 18px; }
+.auth-card label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
+.auth-card input { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; }
+.auth-card .primary { padding: 12px; border-radius: 999px; }
+.auth-sprout { justify-self: center; color: var(--accent); animation: auth-sway 1.4s ease-in-out infinite alternate; transform-origin: bottom; }
+@keyframes auth-sway { from { rotate: -9deg; scale: .9; } to { rotate: 9deg; scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) { .auth-sprout { animation: none; } }
