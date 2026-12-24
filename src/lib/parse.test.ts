@@ -22,10 +22,14 @@ describe('parseQuick', () => {
 describe('migrate', () => {
   const habit = (id: string, updatedAt: number) => ({ id, name: id, updatedAt }) as never
 
-  it('starts a new planner with nothing in it', () => {
+  it('starts a new planner with only the spending categories', () => {
     const s = migrate({})
     for (const list of [s.habits, s.tasks, s.events, s.books, s.goals, s.visions, s.notebooks, s.notes, s.money, s.bills]) expect(list).toEqual([])
-    expect(s).toMatchObject({ name: '', budget: 0, readingGoal: 0, spending: [], countdown: { title: '', date: '' } })
+    expect(s).toMatchObject({ name: '', budget: 0, readingGoal: 0, countdown: { title: '', date: '' } })
+    expect(s.spending).toHaveLength(8)
+  })
+  it('never leaves a planner with no categories to choose from', () => {
+    expect(migrate({ spending: [], stamps: { spending: 99_000 } }).spending).toHaveLength(8)
   })
   it('gives a returning account back what it had', () => {
     const saved = { readingGoal: 12, countdown: { title: 'Trip', date: '2027-03-01' }, spending: [{ id: 'food', label: 'Food', icon: 'x', color: '#000' }] }

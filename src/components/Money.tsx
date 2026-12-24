@@ -3,7 +3,8 @@ import { CSSProperties, FormEvent, ReactNode, useLayoutEffect, useRef, useState 
 import { addDays, weekStart } from '../lib/dates'
 import { counted, progressOf } from '../lib/goals'
 import { Receipt, saveReceipt } from '../lib/receipt'
-import { categoriesWith, Category, categoryOf, daysBetween, dueDate, monthOf, perDayLeft, rupees, shiftMonth, trend, usuals } from '../lib/money'
+import { categoriesWith, Category, categoryOf, daysBetween, dueDate, monthOf, perDayLeft, rupees, shiftMonth, SUGGESTIONS, trend, usuals } from '../lib/money'
+import { Picker } from './Goals'
 import { Bill, Goal, live, Money as Entry } from '../lib/state'
 import { Store } from '../lib/store'
 import CategoryForm from './CategoryForm'
@@ -16,7 +17,7 @@ const newEntry = (day: string): Entry => ({ id: crypto.randomUUID(), updatedAt: 
 
 const Chips = ({ categories, value, onPick }: { categories: Category[]; value?: string; onPick: (id: string) => void }) => (
   <div className="mon-chips" role="group" aria-label="Category">
-    {categories.filter((c) => c.id !== 'unsorted').map((c) => <button type="button" key={c.id} style={{ '--c': c.color } as CSSProperties} aria-pressed={value === c.id} onClick={() => onPick(c.id)}>{c.label}</button>)}
+    {categories.filter((c) => c.id !== 'unsorted').map((c) => <button type="button" key={c.id} style={{ '--c': c.color } as CSSProperties} aria-pressed={value === c.id} onClick={() => onPick(c.id)}><span aria-hidden="true">{c.icon}</span> {c.label}</button>)}
   </div>
 )
 
@@ -75,7 +76,11 @@ function EntryForm({ entry, categories, onSave, onClose }: { entry: Entry; categ
         </div>
         <label>Amount (₹)<input type="number" min="0.01" step="0.01" required autoFocus value={draft.amount || ''} onChange={(e) => set({ amount: Number(e.target.value) })} /></label>
         <label>For what?<input value={draft.title} maxLength={60} onChange={(e) => set({ title: e.target.value })} placeholder={draft.income ? 'Salary' : 'Groceries'} /></label>
-        {!draft.income && <Chips categories={categories} value={draft.category ?? categoryOf(draft, categories).id} onPick={(category) => set({ category })} />}
+        {!draft.income && (
+          <Picker label="Category" value={draft.category ?? categoryOf(draft, categories).id} onPick={(category) => set({ category })}
+            choices={[...categories.filter((c) => c.id !== 'unsorted'), ...SUGGESTIONS.filter((s) => !categories.some((c) => c.id === s.id))]
+              .map((c) => ({ value: c.id, label: c.label, color: c.color, Icon: () => <b aria-hidden="true">{c.icon}</b> }))} />
+        )}
         <div className="date-label">Date<DatePick label="Date" value={draft.day} onChange={(day) => set({ day })} /></div>
         <footer><span /><button type="button" onClick={onClose}>Cancel</button><button className="primary">Save</button></footer>
       </form>
@@ -433,7 +438,11 @@ export default function Money({ store, today }: { store: Store; today: string })
           store.put('goals', { ...goal, current: Math.max(0, Number(v.saved) || 0) - counted(goal, store.state) })
         }} />}
       {keeping && <ReceiptKeep receipt={keeping.receipt} from={keeping.from} onDone={() => { saidSaved(keeping.receipt.file); setKeeping(null); setPrinted((n) => n + 1) }} />}
-      {editing && <EntryForm categories={categories} entry={editing} onClose={() => setEditing(null)} onSave={(e) => { store.put('money', e); setMonth(e.day.slice(0, 7)); setPicked(null); setOnly(null) }} />}
+      {editing && <EntryForm categories={categories} entry={editing} onClose={() => setEditing(null)} onSave={(e) => {
+        // A category picked from the extras joins the planner's own list.
+        const extra = SUGGESTIONS.find((c) => c.id === e.category)
+        if (extra && !store.state.spending.some((c) => c.id === extra.id)) store.patch((s) => ({ spending: [...s.spending, { id: extra.id, label: extra.label, icon: extra.icon, color: extra.color }] }))
+        store.put('money', e); setMonth(e.day.slice(0, 7)); setPicked(null); setOnly(null) }} />}
       {budgeting && <FormModal title="Monthly budget" fields={[{ name: 'budget', label: 'How much for a month (₹)', type: 'number', value: budget ? String(budget) : '', required: true }]} onClose={() => setBudgeting(false)}
         onSave={(v) => { const n = Math.round(Number(v.budget)); if (n > 0) store.patch(() => ({ budget: n })) }} />}
     </div>

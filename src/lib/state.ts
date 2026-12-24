@@ -1,3 +1,4 @@
+import { SPENDING } from './money'
 import { addDays } from './dates'
 import { GLASS_L, Habit, Logs, WATER_GOAL_L, WATER_MAX_L } from './habits'
 
@@ -67,9 +68,11 @@ export interface State {
 
 export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'money' | 'bills' | 'notebooks' | 'notes'
 
-/** A new planner holds nothing: everything in it is something its owner typed. */
+const categories = () => SPENDING.map(({ id, label, icon, color }) => ({ id, label, icon, color }))
+
+/** A new planner holds only the spending categories: everything else is something its owner typed. */
 export function fresh(): State {
-  return { version: 1, name: '', theme: 'mocha', look: 'auto', readingGoal: 0, budget: 0, limits: {}, word: '', links: [], spending: [], countdown: { title: '', date: '' }, habits: [], logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, resetAt: 0, tasks: [], events: [], books: [], goals: [], visions: [], notebooks: [], notes: [], money: [], bills: [] }
+  return { version: 1, name: '', theme: 'mocha', look: 'auto', readingGoal: 0, budget: 0, limits: {}, word: '', links: [], spending: categories(), countdown: { title: '', date: '' }, habits: [], logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, resetAt: 0, tasks: [], events: [], books: [], goals: [], visions: [], notebooks: [], notes: [], money: [], bills: [] }
 }
 
 /** Earlier builds filled a new planner with examples and starter habits. Whatever was never touched goes. */
@@ -111,6 +114,8 @@ export function migrate(saved: Partial<State>): State {
     return { ...rest, body: [rest.body, ...checks.map((c) => `[${c.done ? 'x' : ' '}] ${c.text}`)].filter(Boolean).join('\n') }
   })
   withoutDefaults(next)
+  // Money needs somewhere to file things, so a list with nothing in it gets the usual ones.
+  if (!next.spending.length) next.spending = categories()
   return next
 }
 

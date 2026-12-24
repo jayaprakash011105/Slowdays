@@ -22,6 +22,16 @@ export const SUGGESTIONS = [
   { id: 'care', icon: '💇', label: 'Personal care', color: '#9a6fb0' },
   { id: 'family', icon: '👪', label: 'Family', color: '#d08a4e' },
   { id: 'investing', icon: '📈', label: 'Investing', color: '#3f8a6a' },
+  { id: 'dining', icon: '🍽️', label: 'Eating out', color: '#c0684a' },
+  { id: 'coffee', icon: '☕', label: 'Coffee', color: '#8d6248' },
+  { id: 'rent', icon: '🔑', label: 'Rent', color: '#9c7b58' },
+  { id: 'utilities', icon: '💡', label: 'Utilities', color: '#b8932f' },
+  { id: 'fuel', icon: '⛽', label: 'Fuel', color: '#46788f' },
+  { id: 'subscriptions', icon: '📺', label: 'Subscriptions', color: '#6c6fb8' },
+  { id: 'clothes', icon: '👕', label: 'Clothes', color: '#a8628f' },
+  { id: 'electronics', icon: '💻', label: 'Electronics', color: '#5f7183' },
+  { id: 'kids', icon: '🧸', label: 'Kids', color: '#c4823f' },
+  { id: 'donations', icon: '🤝', label: 'Donations', color: '#5e8f74' },
 ]
 
 /** Where spending goes when its category was deleted and there is no Other. */
@@ -72,14 +82,18 @@ export function perDayLeft(budget: number, spent: number, today: string): number
   return Math.max(0, Math.floor((budget - spent) / remaining))
 }
 
-/** Up to five spends typed more than once, the most frequent first. */
+const USUAL = [['Tea', 20], ['Lunch', 150], ['Auto', 80], ['Groceries', 500], ['Recharge', 299]] as const
+
+/** The spends typed most often, topped up with everyday ones until there are five. */
 export function usuals(entries: Money[]): { title: string; amount: number }[] {
   const seen = new Map<string, { title: string; amount: number; times: number }>()
   for (const m of entries.filter((x) => !x.income && !x.billId)) {
     const key = `${m.title.toLowerCase()} ${m.amount}`
     seen.set(key, { title: m.title, amount: m.amount, times: (seen.get(key)?.times ?? 0) + 1 })
   }
-  return [...seen.values()].filter((x) => x.times > 1).sort((a, b) => b.times - a.times)
+  const often = [...seen.values()].filter((x) => x.times > 1).sort((a, b) => b.times - a.times)
+  const names = new Set(often.map((x) => x.title.toLowerCase()))
+  return [...often, ...USUAL.filter(([t]) => !names.has(t.toLowerCase())).map(([title, amount]) => ({ title, amount }))]
     .slice(0, 5)
     .map(({ title, amount }) => ({ title, amount }))
 }
