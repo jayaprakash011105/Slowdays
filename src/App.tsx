@@ -8,6 +8,7 @@ import { Library } from './components/cards/Books'
 import LibraryPage from './components/Library'
 import MoneyPage from './components/Money'
 import NotesPage from './components/Notes'
+import ResetPage from './components/Reset'
 import { SleepCard } from './components/cards/Life'
 import { WaterCard } from './components/cards/Water'
 import Toasts, { toast } from './components/Toasts'
@@ -185,6 +186,8 @@ export default function App() {
           <MoneyPage store={store} today={today} />
         ) : section === 'notes' ? (
           <NotesPage store={store} today={today} />
+        ) : section === 'reset' ? (
+          <ResetPage store={store} today={today} />
         ) : section !== 'home' ? (
           <section className="card soon">
             <current.Icon size={34} />

@@ -56,7 +56,7 @@ export interface State {
   bills: Bill[]
   sleep: Record<string, number>
   mood: Record<string, { face?: number; energy?: number }>
-  review: Record<string, { well: string; wait: string; next: string }>
+  review: Record<string, { well: string; wait: string; next: string; sealed?: boolean; claimed?: boolean }>
   journal: Record<string, { good: string[]; mind: string; tags?: string[]; updatedAt: number }>
 }
 
