@@ -1266,6 +1266,10 @@ dialog.opening.inline::backdrop { background: transparent; }
 .nb-lines > div > button { display: grid; place-items: center; height: 25px; }
 .nb-lines textarea { flex: 1; min-width: 0; height: 26px; overflow: hidden; resize: none; border: 0; padding: 0; background: transparent; font: inherit; line-height: 26px; color: #33291f; }
 .nb-lines .done textarea { text-decoration: line-through; color: #85796c; }
+.nb-slot { position: relative; display: flex; flex: none; }
+.nb-del { position: absolute; top: -5px; right: -8px; z-index: 2; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #fbf5e9; color: #6f5f50; box-shadow: 0 2px 8px #0005; opacity: 0; }
+.nb-slot:hover .nb-del, .nb-del:focus-visible { opacity: 1; }
+@media (hover: none) { .nb-del { opacity: 1; } }
 @media (max-width: 900px) {
   .nb-room { grid-template-columns: minmax(0, 1fr); }
   .nb-case { display: flex; height: auto; align-items: flex-end; overflow-x: auto; background: #4a2f1c; border-bottom-color: #b98352; }
@@ -1440,3 +1444,120 @@ dialog.rs-reward[open] { animation: rs-pop .5s cubic-bezier(.3, 1.5, .5, 1); }
   .set-grid > .set-backup, .set-grid > .set-password { grid-column: span 3; }
 }
 @media (max-width: 700px) { .set-grid > .card { grid-column: 1 / -1; } }
+
+.lib-grid figure { position: relative; }
+.lib-remove { position: absolute; top: -8px; right: -8px; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--card); color: var(--soft); box-shadow: 0 2px 8px #0003; opacity: 0; }
+.lib-grid figure:hover .lib-remove, .lib-remove:focus-visible { opacity: 1; }
+@media (hover: none) { .lib-remove { opacity: 1; } }
+.set-danger { color: #b4382f; border-color: currentColor; }
+@media (min-width: 1101px) { .set-grid > .set-over { grid-column: 1 / -1; } }
+nav .menu { display: none; }
+
+/* Phones. Nothing below reaches a wider screen. */
+@media (max-width: 700px) {
+  /* Everything sized in rem comes down a step. */
+  html { font-size: 13.5px; }
+  body { font-size: 13px; }
+  main { padding: 10px 12px calc(100px + env(safe-area-inset-bottom)); }
+  main h1 { font-size: 1.65rem !important; }
+  main h2 { font-size: 1.2rem !important; }
+  main .card { padding: 13px; }
+
+  nav, nav.open { inset: auto 12px calc(10px + env(safe-area-inset-bottom)) 12px; border-radius: 24px; box-shadow: 0 10px 28px #0003, 0 0 0 1px #0000000a; }
+
+  nav, nav.open { gap: 0; overflow: visible; justify-content: space-between; padding: 5px 6px; }
+  nav > button, nav.open > button { display: none; }
+  nav > button.tab, nav > button.menu, nav > button.quick { display: flex; flex: 1 1 0; min-width: 0; height: 48px; flex-direction: column; justify-content: center; gap: 3px; margin: 0; padding: 0; border-radius: 14px; font-size: .68rem; font-weight: 600; }
+  nav > button.tab > span, nav > button.menu > span { display: block; }
+  nav > button.tab { order: 1; }
+  nav > button[title='Journal'] { order: 3; }
+  nav > button.quick { order: 2; }
+  nav > button.menu { order: 4; }
+  nav > button.quick .plus { width: 42px; height: 42px; }
+  nav > button.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); box-shadow: none; }
+
+  dialog.menu-sheet { margin: auto auto 0; width: 100%; max-width: 100%; border-radius: 24px 24px 0 0; padding: 20px 14px calc(18px + env(safe-area-inset-bottom)); }
+  dialog.menu-sheet h2 { margin-bottom: 12px; font-size: 1.4rem; }
+  .menu-sheet > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .menu-sheet > div button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 16px; background: var(--empty); font-size: .76rem; font-weight: 600; }
+  .menu-sheet > div button[aria-current] { background: var(--accent); color: #fff; }
+  .menu-sheet > p { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0 0; color: var(--soft); font-size: .82rem; }
+
+  .hero { height: 420px; }
+  .greeting { padding: 16px; }
+  .greeting h1, main .greeting h1 { font-size: 1.85rem !important; max-width: none; }
+  .greeting p { font-size: .84rem; }
+  .stats { top: auto; bottom: 10px; left: 8px; right: 8px; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 5px; }
+  .stats .pill { padding: 7px 10px; font-size: .78rem; white-space: nowrap; }
+  .stats .phases { padding: 3px; gap: 0; }
+  .stats .phases button { width: 29px; height: 29px; }
+
+  .goals-page > header, .lib-page > header, .mon-page > header, .vb-page > header, .nb-page > header { gap: 10px; }
+  .goals-page, .lib-page, .mon-page, .vb-page, .nb-page, .rs-page, .set-page, .journal { gap: 12px; }
+  .goals-page > header > div:first-child, .lib-page > header > div:first-child { flex: 1 1 100%; }
+
+  .calendar { height: calc(100dvh - 116px - env(safe-area-inset-bottom)); gap: 10px; }
+  .cal-head { gap: 8px; }
+  .cal-head h1, main .cal-head h1 { flex: 1 1 100%; margin: 0; }
+  .cal-head h1 small { font-size: .74rem; margin-top: 2px; }
+  .cal-head .cal-nav { margin-right: auto; }
+  .cal-head .add-event { order: 1; padding: 8px 14px; }
+  .cal-head .tabs { order: 2; display: flex; width: 100%; }
+  .cal-head .tabs button { flex: 1; padding: 6px 0; }
+  .plan-view { gap: 8px; }
+  .side > .card { flex: none; min-height: 0; }
+
+  .set-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .set-looks button { font-size: .72rem; padding: 4px; }
+  .set-looks i { height: 46px; }
+  .set-account > i { width: 46px; height: 46px; font-size: 22px; }
+  .lib-remove { width: 26px; height: 26px; top: -6px; right: -6px; }
+  .lib-shelf .tabs, .lib-page .tabs { display: flex; width: 100%; gap: 2px; }
+  .lib-page .tabs button { flex: 1; padding: 6px 2px; font-size: .72rem; white-space: nowrap; }
+
+  /* Library: just the book being read and the shelf. */
+  .lib-goal, .lib-week, .lib-kept { display: none; }
+  .lib-remove, .nb-del { opacity: 1; }
+  .lib-top { grid-template-columns: minmax(0, 1fr); }
+
+  /* Notes: one whole page on screen, with the contents below it. */
+  .nb-page { --leaf: clamp(300px, calc(100dvh - 330px), 450px); }
+  .nb-page > header > div:first-child { margin-right: auto; }
+  .nb-page > header p { display: none; }
+  .nb-case { padding: 8px 10px; gap: 10px; }
+  .nb-cover, .nb-new { width: 62px; height: 84px; padding: 7px 6px; font-size: .66rem; }
+  .nb-cover b { font-size: .82rem; }
+  .nb-desk { display: flex; flex-direction: column; gap: 12px; height: auto; border: 0; background: none; box-shadow: none; }
+  .nb-leaf { min-height: 0; border-radius: 14px; background: #fbf5e9; padding: 16px 16px 10px; }
+  .nb-leaf:nth-child(2) { height: var(--leaf); border: 6px solid var(--bind); box-shadow: 0 14px 24px -14px #0006; scroll-margin: 10px 0 100px; }
+  .nb-leaf:first-child { min-height: 0; }
+  .nb-title { font-size: 1.35rem; }
+  .nb-turns { height: var(--leaf); }
+
+  /* Streak rewards: six medals in two rows, nothing sideways. */
+  dialog.rs-reward { padding: 16px; border-radius: 26px; }
+  .rs-inner { margin-top: 44px; padding: 0 8px 14px; }
+  .rs-badge { width: 88px; height: 88px; top: -34px; margin-bottom: -22px; }
+  .rs-inner b { font-size: 1.2rem; }
+  .rs-track { flex-wrap: wrap; overflow: visible; row-gap: 12px; margin-top: 14px; }
+  .rs-mile { width: 33.33%; }
+
+  /* The book opening: a small whole book, spine in the middle. */
+  .opening .op-under { border-left: 6px solid var(--bind); border-radius: 0 14px 14px 0; }
+  .opening .op-back { border-right: 0; border-radius: 14px 0 0 14px; }
+  .opening .op-front { padding: 16px 14px; gap: 4px; }
+  .opening .op-front b { font-size: 1.4rem; }
+  .opening .op-front svg { width: calc(100% + 28px); margin: auto -14px -16px; }
+
+  /* An open library book: one card that fits the screen, progress above and the note below. */
+  dialog.openbook[open] { display: flex; flex-direction: column; width: 94vw; max-width: 94vw; height: min(470px, 90vh); max-height: none; overflow-y: auto; }
+  .openbook .page { flex: none; gap: 7px; padding: 16px 18px 0; }
+  .openbook .page:first-of-type { padding: 12px 18px 16px; }
+  .openbook .stamp { display: none; }
+  .openbook .title { margin-right: 28px; font-size: 1.45rem; }
+  .openbook .big { margin: 0; }
+  .openbook .big b { font-size: 2.3rem; }
+  .openbook .eta { margin: 0; }
+  .openbook footer { margin-top: 2px; }
+  .openbook textarea { height: 78px; }
+}

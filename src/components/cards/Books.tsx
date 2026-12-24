@@ -53,7 +53,7 @@ function Spread({ book, perDay, onChange, onRemove, onClose }: OpenBookProps) {
         <p className="eta">{left ? <>{left} pages to go. At {perDay} a day, you finish <b>{finish}</b>.</> : 'Finished. It has a place on your shelf.'}</p>
         <footer>
           {left > 0 && <button className="finish" onClick={() => { set(book.pages); toast('Book finished', book.title) }}>Mark as finished</button>}
-          <button className="trash" onClick={onRemove} aria-label="Remove book"><Trash2 size={15} /></button>
+          <button className="trash" onClick={() => confirm(`Delete “${book.title}” from your library?`) && onRemove()} aria-label="Remove book"><Trash2 size={15} /></button>
         </footer>
       </div>
       <canvas ref={canvas} className="turns" aria-hidden="true" />

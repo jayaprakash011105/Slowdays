@@ -39,6 +39,14 @@ describe('sync', () => {
     expect(merge(log(2, 9), log(1, 3)).logs.d.water.value).toBe(2)
   })
 
+  it('never brings back what a start-over cleared', () => {
+    const old = planner({ tasks: [task('a', 5)] })
+    const cleared = planner({ resetAt: 10 })
+    expect(merge(old, cleared).tasks).toEqual([])
+    expect(merge(cleared, old).tasks).toEqual([])
+    expect(merge(planner({ resetAt: 10, tasks: [task('b', 11)] }), cleared).tasks).toHaveLength(1)
+  })
+
   it('compares without caring about key order', () => {
     expect(same({ a: 1, b: [2], c: undefined }, { b: [2], a: 1 })).toBe(true)
     expect(same({ a: 1 }, { a: 2 })).toBe(false)

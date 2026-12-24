@@ -2,7 +2,7 @@ import { Download, Upload } from 'lucide-react'
 import { ChangeEvent, FormEvent, ReactNode, useState } from 'react'
 import { restore } from '../lib/backup'
 import { dayKey } from '../lib/dates'
-import { State } from '../lib/state'
+import { fresh, State } from '../lib/state'
 import { Store } from '../lib/store'
 import { toast } from './Toasts'
 import { Sync } from './useSync'
@@ -49,6 +49,24 @@ function Password({ sync }: { sync: Sync }) {
       <label>New password<input type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
       {said && <p role="status">{said}</p>}
       <button className="set-button">Save password</button>
+    </form>
+  )
+}
+
+/** Wipes the planner on every device, after the word is typed. */
+function StartOver({ store }: { store: Store }) {
+  const [word, setWord] = useState('')
+  const clear = (e: FormEvent) => {
+    e.preventDefault()
+    if (word.trim().toLowerCase() !== 'delete') return
+    store.patch(() => ({ ...fresh(), resetAt: Date.now() }))
+    setWord('')
+    toast('Planner cleared', 'A fresh start')
+  }
+  return (
+    <form onSubmit={clear}>
+      <label>Type DELETE to confirm<input value={word} autoCapitalize="characters" autoComplete="off" onChange={(e) => setWord(e.target.value)} /></label>
+      <button className="set-button set-danger" disabled={word.trim().toLowerCase() !== 'delete'}>Delete everything</button>
     </form>
   )
 }
@@ -130,6 +148,10 @@ export default function Settings({ store, sync }: Props) {
           <button type="button" className="set-button" onClick={download}><Download size={15} /> Download backup</button>
           <label className="set-button set-file"><Upload size={15} /> Restore from file<input type="file" accept="application/json,.json" onChange={upload} /></label>
           <p>The file is not locked, so keep it somewhere private.</p>
+        </Card>
+
+        <Card title="Start over" note="Deletes every habit, book, note and entry, on all your devices. It cannot be undone." area="over">
+          <StartOver store={store} />
         </Card>
 
         {sync && <Card title="Password" note="Set or change the password for signing in by email." area="password"><Password sync={sync} /></Card>}

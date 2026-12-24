@@ -73,14 +73,28 @@ export default function Notes({ store, today }: { store: Store; today: string })
     setNoteId(undefined)
     const cover = shelf.current?.querySelector(`[data-book="${next.id}"]`)
     if (!cover || !desk.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    desk.current.scrollIntoView({ block: 'nearest' })
-    setOpening({ book: next, from: cover.getBoundingClientRect(), to: desk.current.getBoundingClientRect() })
+    // On a phone the open book is the writing page alone; the contents sit below it.
+    const lies = matchMedia('(max-width: 700px)').matches ? desk.current.children[1] : desk.current
+    lies.scrollIntoView({ block: 'nearest' })
+    setOpening({ book: next, from: cover.getBoundingClientRect(), to: lies.getBoundingClientRect() })
   }
 
   useEffect(() => {
     const soon = setTimeout(() => book && open(book), 300)
     return () => clearTimeout(soon)
   }, [])
+
+  const dropBook = (id: string) => {
+    pagesIn(store.state.notes, id).forEach((n) => store.remove('notes', n.id))
+    store.remove('notebooks', id)
+    setBookId(undefined)
+  }
+  const askDrop = (b: Notebook) => {
+    const notes = pagesIn(store.state.notes, b.id).length
+    if (!confirm(`Delete “${b.name}”${notes ? ` and its ${count(notes)}` : ''}?`)) return
+    dropBook(b.id)
+    toast('Notebook deleted', b.name)
+  }
 
   const goTo = (id: string, index: number) => {
     if (id === note?.id) return
@@ -115,10 +129,13 @@ export default function Notes({ store, today }: { store: Store; today: string })
       <div className="nb-room">
         <div className="nb-case" ref={shelf}>
           {books.map((b) => (
-            <button key={b.id} data-book={b.id} className="nb-cover" style={{ background: b.color, color: ink(b.color) }} aria-pressed={b.id === book?.id}
+            <span key={b.id} className="nb-slot">
+            <button data-book={b.id} className="nb-cover" style={{ background: b.color, color: ink(b.color) }} aria-pressed={b.id === book?.id}
               onClick={() => open(b)} aria-label={`Open ${b.name}`}>
               <b>{b.name}</b><small>{count(pagesIn(store.state.notes, b.id).length)}</small><Art i={b.art} />
             </button>
+            <button className="nb-del" aria-label={`Delete ${b.name}`} title="Delete notebook" onClick={() => askDrop(b)}><Trash2 size={12} /></button>
+            </span>
           ))}
           <button className="nb-new" onClick={() => setForm({})}><Plus size={16} /> Add a book</button>
         </div>
@@ -185,11 +202,7 @@ export default function Notes({ store, today }: { store: Store; today: string })
             store.put('notebooks', { ...form, id, name, color, art, updatedAt: 0 })
             if (!form.id) { setBookId(id); setNoteId(undefined) }
           }}
-          onDelete={() => {
-            pagesIn(store.state.notes, form.id!).forEach((n) => store.remove('notes', n.id))
-            store.remove('notebooks', form.id!)
-            setBookId(undefined)
-          }} />
+          onDelete={() => dropBook(form.id!)} />
       )}
     </div>
   )

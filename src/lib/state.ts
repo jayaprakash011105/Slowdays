@@ -61,13 +61,15 @@ export interface State {
   journal: Record<string, { good: string[]; mind: string; tags?: string[]; updatedAt: number }>
   /** When settings and daily entries without their own time were last changed, for sync. */
   stamps: Record<string, number>
+  /** When the planner was last started over. Anything from before that is thrown away. */
+  resetAt: number
 }
 
 export type Collection = 'tasks' | 'events' | 'books' | 'goals' | 'visions' | 'money' | 'bills' | 'notebooks' | 'notes'
 
 /** A new planner holds nothing: everything in it is something its owner typed. */
 export function fresh(): State {
-  return { version: 1, name: '', theme: 'mocha', look: 'auto', readingGoal: 0, budget: 0, limits: {}, word: '', links: [], spending: [], countdown: { title: '', date: '' }, habits: [], logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, tasks: [], events: [], books: [], goals: [], visions: [], notebooks: [], notes: [], money: [], bills: [] }
+  return { version: 1, name: '', theme: 'mocha', look: 'auto', readingGoal: 0, budget: 0, limits: {}, word: '', links: [], spending: [], countdown: { title: '', date: '' }, habits: [], logs: {}, timer: null, sleep: {}, mood: {}, review: {}, journal: {}, stamps: {}, resetAt: 0, tasks: [], events: [], books: [], goals: [], visions: [], notebooks: [], notes: [], money: [], bills: [] }
 }
 
 /** Earlier builds filled a new planner with examples and starter habits. Whatever was never touched goes. */

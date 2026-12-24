@@ -141,6 +141,12 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
   const best = Math.max(0, ...[...streaks.values()].map((s) => s.streak))
   const daysOff = Math.max(0, ...[...streaks.values()].map((s) => s.daysOff))
 
+  const phasePicker = (
+    <div className="pill phases" role="group" aria-label="Time of day">
+      {PHASES.map(([p, Icon]) => <button key={p} aria-label={THEMES[p].name} title={p === real ? `${THEMES[p].name} (now)` : THEMES[p].name} aria-pressed={phase === p} onClick={() => setPreview(p === usual ? null : { phase: p, during: usual })}><Icon size={15} /></button>)}
+    </div>
+  )
+
   const hour = now.getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
   // Celebrate a new level, but not the one you arrive with.
@@ -206,7 +212,7 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
                   const [left, bottom, height] = SPOTS[i % SPOTS.length]
                   const bloom = isDone(h, state.logs, today)
                   return (
-                    <div key={h.id} title={h.name} style={{ left: `${left}%`, bottom: `${bottom - 24}px`, translate: '-50% 0' }}>
+                    <div key={h.id} title={h.name} style={{ left: `${left}%`, bottom: `${narrow ? bottom * 0.6 + 40 : bottom - 24}px`, translate: '-50% 0' }}>
                       <Flower color={h.color} variant={i} bloom={bloom} height={(bloom ? height : 82) * (narrow ? 0.7 : 1)} />
                     </div>
                   )
@@ -219,9 +225,7 @@ export default function App({ store, sync }: { store: Store; sync?: Sync }) {
               <div className="stats">
                 <span className="pill"><Flame size={14} /> {best} {best === 1 ? 'day' : 'days'}</span>
                 <span className="pill"><Zap size={14} /> {xpToday} XP today</span>
-                <div className="pill phases" role="group" aria-label="Time of day">
-                  {PHASES.map(([p, Icon]) => <button key={p} aria-label={THEMES[p].name} title={p === real ? `${THEMES[p].name} (now)` : THEMES[p].name} aria-pressed={phase === p} onClick={() => setPreview(p === usual ? null : { phase: p, during: usual })}><Icon size={15} /></button>)}
-                </div>
+                {phasePicker}
               </div>
             </section>
 

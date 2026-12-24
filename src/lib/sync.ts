@@ -39,6 +39,9 @@ function byKey<T extends Timed>(mine: Record<string, T>, theirs: Record<string, 
 }
 
 export function merge(mine: State, theirs: State): State {
+  // A copy from before a start-over must not bring back what was cleared.
+  const [a, b] = [mine.resetAt ?? 0, theirs.resetAt ?? 0]
+  if (a !== b) return a > b ? mine : theirs
   const out = { ...mine, ...theirs } as State
   const set = out as unknown as Dict
   const at = (s: State, key: string) => s.stamps?.[key] ?? 0
