@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, ChevronsLeft, ChevronsRight, File, House, Image, NotebookPen, Plus, RotateCcw, Settings, Shapes, Target, Wallet } from 'lucide-react'
+import { BookOpen, CalendarDays, ChevronsLeft, ChevronsRight, File, House, Image, NotebookPen, Plus, RotateCcw, Settings, Target, Wallet } from 'lucide-react'
 import { useState } from 'react'
 
 export const SECTIONS = [
@@ -11,7 +11,6 @@ export const SECTIONS = [
   { id: 'vision', label: 'Vision board', Icon: Image, stage: 4 },
   { id: 'notes', label: 'Notes', Icon: File, stage: 4 },
   { id: 'reset', label: 'Sunday reset', Icon: RotateCcw, stage: 4 },
-  { id: 'more', label: 'More', Icon: Shapes, stage: 5 },
 ]
 
 interface Props { section: string; level: number; progress: number; onSection: (id: string) => void; onAdd: () => void; onSettings: () => void }
